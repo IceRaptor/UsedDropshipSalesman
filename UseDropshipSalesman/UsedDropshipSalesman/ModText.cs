@@ -21,19 +21,18 @@ namespace UsedDropshipSalesman
         public const string LT_UI_CAPTAINS_QUARTERS_SHIP_UPGRADE_PREFIX = "CAPTAINS_QUARTERS_SHIP_UPGRADE_PREFIX";
         public Dictionary<string, string> UI_Elements;
 
-
         public Dictionary<string, string> UpgradeDescs_Abilities;
-
 
         // No need for consts because these are de-refernced by the stat name
         public Dictionary<string, string> UpgradeDescs_Stats;
 
         internal void InitUnset()
         {
+            Mod.Log.Debug?.Log("Initializing unset ModText values.");
 
             if (UI_Elements == null || UI_Elements.Count == 0)
             {
-                Mod.Log.Debug?.Log("Populating default values for UpgradeDescs_Abilities");
+                Mod.Log.Debug?.Log("Populating default values for UI_Elements");
                 UI_Elements = new()
                 {
                     { LT_UI_COMBAT_COMMAND_BLOCK_LABEL, "Dropship Command" },
@@ -88,6 +87,31 @@ namespace UsedDropshipSalesman
                     { ModConsts.STAT_COMBAT_BTN_4_ABILITYDEF_ID, "Command 4" }
                 };
             }
+        }
+
+        internal void LogConfig()
+        {
+            Mod.Log.Info?.Log("=== MOD LOCALIZATION BEGIN ===");
+
+            Mod.Log.Info?.Log("  ---- UI_Elements");
+            foreach (KeyValuePair<string, string> kvp in this.UI_Elements)
+            {
+                Mod.Log.Info?.Log($" '{kvp.Key}' => '{kvp.Value}'");
+            }
+
+            Mod.Log.Info?.Log("  ---- UpgradeDescs_Abilities");
+            foreach (KeyValuePair<string, string> kvp in this.UpgradeDescs_Abilities)
+            {
+                Mod.Log.Info?.Log($" '{kvp.Key}' => '{kvp.Value}'");
+            }
+
+            Mod.Log.Info?.Log("  ---- UpgradeDescs_Stats");
+            foreach (KeyValuePair<string, string> kvp in this.UpgradeDescs_Stats)
+            {
+                Mod.Log.Info?.Log($" '{kvp.Key}' => '{kvp.Value}'");
+            }
+
+            Mod.Log.Info?.Log("=== MOD LOCALIZATION END ===");
         }
     }
 }

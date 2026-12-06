@@ -288,17 +288,20 @@ namespace UsedDropshipSalesman.Helper
                         new object[] { sgs.GetMaxMechWarriors(), currentPilotCount })
                     .ToString();
                 blockedReasons.Add($"New dropship berth limit is {sgs.GetMaxMechWarriors()}, but there are {currentPilotCount} active pilots.");
+                Mod.Log.Debug?.Log($"Berth limit {sgs.GetMaxMechWarriors()} berths < current pilot count: {currentPilotCount}");
                 hasBlockingIssues = true;
             }
 
             if (hasBlockingIssues)
             {
+                Mod.Log.Trace?.Log("Composing blocked upgrade dialog");
                 string upgradeFailureText = Mod.LocalizedText.UI_Elements[ModText.LT_UI_UDS_UPGRADE_FAILED_PREAMBLE];
                 foreach (string reason in blockedReasons)
                 {
                     upgradeFailureText += "\n - " + reason;
                 }
                 upgradeFailureText += Mod.LocalizedText.UI_Elements[ModText.LT_UI_UDS_UPGRADE_FAILED_DESC];
+                Mod.Log.Trace?.Log("  Rendering popup");
                 GenericPopup gp = GenericPopupBuilder
                     .Create(Mod.LocalizedText.UI_Elements[ModText.LT_UI_UDS_UPGRADE_FAILED_LABEL], upgradeFailureText)
                     .AddButton("OKAY", null, true, null)

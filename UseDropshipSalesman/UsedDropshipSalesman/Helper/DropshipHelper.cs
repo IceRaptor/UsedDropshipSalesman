@@ -85,7 +85,6 @@ namespace UsedDropshipSalesman.Helper
         //  the target GO already exists
         private static void OverlayDropshipMeshes(string dropshipId, DropshipConfig config, bool isSimGame)
         {
-
             // Fetch the prefab from the assetBundle that's already been loaded.
             var abm = ModState.DataManagerUnityInstance.DataManager.AssetBundleManager;
             var assetBundle = abm.GetLoadedAssetBundle(config.CustomDropship.Visuals.AssetBundleId);
@@ -98,8 +97,8 @@ namespace UsedDropshipSalesman.Helper
             }
             else
             {
-                if (isSimGame) { DropshipHelper.LoadAssetBundle(config, OverlaySimGameMeshes); }
-                else { DropshipHelper.LoadAssetBundle(config, OverlayBriefingMeshes); }
+                if (isSimGame) { OverlaySimGameMeshes(config); }
+                else { OverlayBriefingMeshes(config); }
             }
         }
 
@@ -142,6 +141,14 @@ namespace UsedDropshipSalesman.Helper
             var prefabGO = abm.GetAssetFromBundle<GameObject>(config.CustomDropship.Visuals.PrefabPath, config.CustomDropship.Visuals.AssetBundleId);
             Mod.Log.Debug?.Log($"  AssetBundleId: {config.CustomDropship.Visuals.AssetBundleId}  prefabPath: {config.CustomDropship.Visuals.PrefabPath}");
             Mod.Log.Debug?.Log($"PREFAB_GO == null? {prefabGO == null}");
+
+            // Check for an existing game object to avoid the duplicate bug
+            GameObject existingDropshipRootGO = prefabGO.FindFirstChildNamed(dropshipRootName);
+            if (existingDropshipRootGO != null && existingDropshipRootGO.activeInHierarchy)
+            {
+                Mod.Log.Warning.Log($"GO: {dropshipRootName} already exists, skipping!");
+                return;
+            }
 
             Mod.Log.Debug?.Log($"Instantiating prefab: {config.CustomDropship.Visuals.PrefabPath}");
             GameObject dropshipRootGO = new(dropshipRootName);
@@ -451,6 +458,8 @@ namespace UsedDropshipSalesman.Helper
 
         public static void LoadAssetBundle(DropshipConfig config, Action<DropshipConfig> callback)
         {
+            // Check for a race 
+
             Mod.Log.Info?.Log($"Loading assetBundle for dropship: {config.CustomDropship.Description.Id}");
             var abm = ModState.DataManagerUnityInstance.DataManager.AssetBundleManager;
             void onLoaded(AssetBundle ab)

@@ -72,16 +72,17 @@ namespace UsedDropshipSalesman
 
     public class ModConfig
     {
+#pragma warning disable 0649
         public string FallbackDropship; // Used for an existing career with values; default to HBS_ARGO
         public Dictionary<string, string> CareerStartDropshipByPlanetName;
-        public List<String> PersistentUpgrades; // TODO: Doc
+        public List<String> PersistentUpgrades;
         public ColorConfig Colors;
         public List<int> StrafeAllowedWeaponCategoryIDs;
-
+#pragma warning restore 0649
         public Dictionary<String, DropshipConfig> Dropships = new();
         public Dictionary<String, CustomCommandActionEffectsDef> CommandActionEffects = new();
 
-        public void LogConfig()
+        internal void LogConfig()
         {
             Mod.Log.Info?.Log("=== MOD CONFIG BEGIN ===");
 

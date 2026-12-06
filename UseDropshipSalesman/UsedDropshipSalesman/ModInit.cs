@@ -84,6 +84,7 @@ namespace UsedDropshipSalesman
                 Mod.Log.Error?.Log($"Failed to read localizations from: {localizationPath} due to error!", e);
             }
             Mod.LocalizedText.InitUnset();
+            Mod.LocalizedText.LogConfig();
 
             // Initialize the custom save block
             JsonSaveBlock<UDSSaveData> udsSaveDataBlock = new()
@@ -188,6 +189,7 @@ namespace UsedDropshipSalesman
 
             // Make sure to log the config after everything loads and is defaulted
             Mod.Config.LogConfig();
+
         }
     }
 }

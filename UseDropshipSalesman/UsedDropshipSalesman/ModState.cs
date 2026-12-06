@@ -11,7 +11,7 @@ namespace UsedDropshipSalesman
     {
 
         // -- Travel State for alignment purposes
-        internal static SimGameTravelStatus CurrentTravelStatus = new SimGameTravelStatus();
+        internal static SimGameTravelStatus CurrentTravelStatus = new();
         internal static SimGameSpaceController SimGameSpaceController = null;
         internal static DataManagerUnityInstance DataManagerUnityInstance= null;
 
@@ -32,6 +32,9 @@ namespace UsedDropshipSalesman
         internal static string CombatButton_2_AbilityDefId = null;
         internal static string CombatButton_3_AbilityDefId = null;
         internal static string CombatButton_4_AbilityDefId = null;
+
+        // State for asset bundle loading
+        internal static List<string> AssetsBeingLoaded= null;
 
         internal static void Reset(bool afterCombat)
         {
