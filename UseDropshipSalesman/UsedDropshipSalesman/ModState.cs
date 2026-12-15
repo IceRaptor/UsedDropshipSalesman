@@ -20,6 +20,8 @@ namespace UsedDropshipSalesman
         internal static LeopardPrefabState BriefingLeopardState = null;
         internal static Animator CustomAnimator = null;
 
+        internal static GameObject CombatDropshipRootGO = null;
+
         // Upgrades state
         internal static bool HasCustomUpgradeScreen = false;
 
@@ -34,7 +36,7 @@ namespace UsedDropshipSalesman
         internal static string CombatButton_4_AbilityDefId = null;
 
         // State for asset bundle loading
-        internal static List<string> AssetsBeingLoaded= null;
+        internal static List<string> AssetsBeingLoaded = [];
 
         internal static void Reset(bool afterCombat)
         {

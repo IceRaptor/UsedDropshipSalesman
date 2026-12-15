@@ -8,7 +8,14 @@
     "prefabPath": "assets/character/vehicle/prefabs/uds/chrprfvhcl_uds_hamilcar.prefab",
     "attachEngineGlow": "ap_engine_lights_1",
     "attachDecal": "ap_decal",
-    "attachesEngines": [ "ap_engine_jets_1", "ap_engine_jets_2", "ap_engine_jets_3" ]
+    "attachesEngines": [ "ap_engine_jets_1", "ap_engine_jets_2", "ap_engine_jets_3" ],
+    "CombatVisuals" :
+    {
+      "VerticalLanding": false,
+      "LocalPosition" : [ 0.0, 0.0, 0.0 ],
+      "LocalScale" : [ 1.0, 1.0, 1.0 ],
+      "LocalRotationEuler" : [ 0.0, 0.0, 0.0 ]
+    }
   },
   "Costs": {
     "purchase": 10000,

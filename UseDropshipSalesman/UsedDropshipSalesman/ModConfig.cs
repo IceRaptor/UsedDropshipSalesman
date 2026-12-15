@@ -113,12 +113,19 @@ namespace UsedDropshipSalesman
             {
                 CustomDropshipDef customDropship = kvp.Value.CustomDropship;
                 Mod.Log.Info?.Log($"  DropshipID: {kvp.Key}");
-                Mod.Log.Info?.Log("  ---- PREFAB");
+                Mod.Log.Info?.Log("  ---- VISUALS");
                 Mod.Log.Info?.Log($" assetBundleID          : {customDropship.Visuals.AssetBundleId}");
                 Mod.Log.Info?.Log($" prefabPath             : {customDropship.Visuals.AssetBundleId}");
                 Mod.Log.Info?.Log($" attachDecal            : {customDropship.Visuals.AttachDecal}");
                 Mod.Log.Info?.Log($" attachEngineGlow       : {customDropship.Visuals.AttachEngineGlow}");
                 Mod.Log.Info?.Log($" attachesEngines        : {(customDropship.Visuals.AttachesEngines != null ? String.Join(",", customDropship.Visuals.AttachesEngines) : "None" )}");
+
+                Mod.Log.Info?.Log("  ---- VISUALS-COMBAT");
+                Mod.Log.Info?.Log($" VerticalLanding        : {customDropship.Visuals?.CombatVisuals?.VerticalLanding}");
+                Mod.Log.Info?.Log($" LocalPosition          : {customDropship.Visuals?.CombatVisuals?.LocalPosition}");
+                Mod.Log.Info?.Log($" LocalScale             : {customDropship.Visuals?.CombatVisuals?.LocalScale}");
+                Mod.Log.Info?.Log($" LocalRotationEuler     : {customDropship.Visuals?.CombatVisuals?.LocalRotationEuler}");
+
                 Mod.Log.Info?.Log("  ---- COSTS");
                 Mod.Log.Info?.Log($" purchase: {customDropship.Costs.Purchase}  upkeep: {customDropship.Costs.Upkeep}  drop: {customDropship.Costs.Drop}");
                 Mod.Log.Info?.Log("  ---- REQUIREMENTS");

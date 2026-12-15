@@ -28,6 +28,7 @@ namespace UsedDropshipSalesman
 
         public const string DROPSHIP_GO_PREFIX_SIMGAME = "UDS_DROPSHIP_ROOT_SG_";
         public const string DROPSHIP_GO_PREFIX_BRIEFING = "UDS_DROPSHIP_ROOT_BRF_";
+        public const string DROPSHIP_GO_NAME_COMBAT = "UDS_DROPSHIP_ROOT_COMBAT";
         public const string UPGRADE_PANEL_CATEGORY_PREFIX = "UDS_UPGRADE_PANEL_CATEGORY_";
         public const string UPGRADE_PANEL_SYSTEM_PREFIX = "UDS_UPGRADE_PANEL_SYSTEM_";
         public const string UPGRADE_PANEL_ITEM_PREFIX = "UDS_UPGRADE_PANEL_ITEM_";
@@ -38,7 +39,8 @@ namespace UsedDropshipSalesman
             "argoUpgrade_drive0", "argoUpgrade_mechBay1", "argoUpgrade_medBay1", "argoUpgrade_pod1", "argoUpgrade_structure0"
         };
 
-        public const int HBS_LEOPARD_PREFAB_LAYER = 20;
+        public const int HBS_LEOPARD_PREFAB_LAYER_SIMGAME = 20;
+        public const int HBS_LEOPARD_PREFAB_LAYER_COMBAT = 12;
 
         public static Color UPGRADE_COLOR_DEFAULT_PURCHASED = new Color(0.253f, 1.0f, 0.0f, 0.5f);
         public static Color UPGRADE_COLOR_DEFAULT_PURCHASED_HOVER = new Color(0.253f, 1.0f, 0.0f, 1.0f);

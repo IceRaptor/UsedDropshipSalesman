@@ -176,18 +176,18 @@ namespace UsedDropshipSalesman.Helper
             
             // TODO: Pull upgrades from save state instead of current mod config
             sim.purchasedArgoUpgrades.Clear();
-            sim.purchasedArgoUpgrades.AddRange(baseArgoUpgrades.Select(smu => smu.Description.Id).ToList());
+            sim.purchasedArgoUpgrades.AddRange([.. baseArgoUpgrades.Select(smu => smu.Description.Id)]);
             sim.shipUpgrades.Clear();
             sim.shipUpgrades.AddRange(baseArgoUpgrades);
 
             // There should be NO upgrades at this point
-            if (sim.ShipUpgrades.Count > 0)
+            if (sim.ShipUpgrades.Count != baseArgoUpgrades.Count)
             {
                 String upgrades = String.Join(", ", sim.ShipUpgrades.Select(su => su.Description.Id).ToList());
                 Mod.Log.Warning?.Log($"Ship still has {sim.ShipUpgrades.Count} upgrades after being reverted. This should not happen!\n" +
                     $"  Upgrades list: {upgrades}");
             }
-            if (sim.PurchasedArgoUpgrades.Count >0)
+            if (sim.PurchasedArgoUpgrades.Count != baseArgoUpgrades.Count)
             {
                 Mod.Log.Warning?.Log($"Ship still has {sim.PurchasedArgoUpgrades.Count} purchased upgrades after being reverted. This should not happen!\n" +
                     $"  Upgrades list: [{String.Join(",", sim.PurchasedArgoUpgrades)}]");

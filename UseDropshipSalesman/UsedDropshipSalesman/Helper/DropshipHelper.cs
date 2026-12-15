@@ -1,4 +1,5 @@
 ﻿using BattleTech.Rendering;
+using BattleTech.Rendering.MechCustomization;
 using BattleTech.Save.SaveGameStructure;
 using BattleTech.UI;
 using CustomUnits;
@@ -43,9 +44,9 @@ namespace UsedDropshipSalesman.Helper
         public Vector3 DecalStartLocalScale = Vector3.one;
 
         // Mutated state references 
-        public List<ParticleSystem> DefaultAMECores = new();
-        public List<Light> DefaultAMELights = new();
-        public List<BTFlare> DefaultAMEFlares = new();
+        public List<ParticleSystem> DefaultAMECores = [];
+        public List<Light> DefaultAMELights = [];
+        public List<BTFlare> DefaultAMEFlares = [];
 
 
         public override string ToString()
@@ -109,7 +110,16 @@ namespace UsedDropshipSalesman.Helper
             string dropshipRootName = ModConsts.DROPSHIP_GO_PREFIX_SIMGAME + config.CustomDropship.Visuals.AssetBundleId;
             LeopardPrefabState leopardPrefabState = ModState.SimGameLeopardState;
 
-            Mod.Log.Info?.Log($"Overlaying prefab: {config.CustomDropship.Visuals.PrefabPath} onto the SimGame leopard");
+            // Try to find an existing instance
+            GameObject existingGO = leopardPrefabState.ParentGO.FindFirstChildNamed(dropshipRootName);
+            if (existingGO != null)
+            {
+                Mod.Log.Debug?.Log($"Dropship {dropshipRootName} GO already created, setting active.");
+                existingGO.SetActive(true);
+                return;
+            }
+
+            Mod.Log.Info?.Log($"Overlaying prefab: {config.CustomDropship.Visuals.PrefabPath} onto the SimGame leopard at gameObject: {dropshipRootName}");
             OverlayMeshes(config, leopardPrefabState, dropshipRootName);
         }
 
@@ -127,8 +137,76 @@ namespace UsedDropshipSalesman.Helper
                 return;
             }
 
-            Mod.Log.Info?.Log($"Overlaying prefab: {config.CustomDropship.Visuals.PrefabPath} onto the briefing leopard");
+            Mod.Log.Info?.Log($"Overlaying prefab: {config.CustomDropship.Visuals.PrefabPath} onto the briefing leopard at gameObject: {dropshipRootName}");
             OverlayMeshes(config, leopardPrefabState, dropshipRootName);
+        }
+         
+        // Combat representation is SO different, we're handling this by hand
+        internal static void OverlayCombatMeshes(DropshipConfig config, GameObject leopardRootGO)
+        {
+            // The heirarchy is `chrPrfVhcl_leopard(Clone)` to a chrMdlVhcl_leopard. chrMdlVhcl only has a SkinnedMeshRenderer
+
+            var abm = ModState.DataManagerUnityInstance.DataManager.AssetBundleManager;
+            var prefabGO = abm.GetAssetFromBundle<GameObject>(config.CustomDropship.Visuals.PrefabPath, config.CustomDropship.Visuals.AssetBundleId);
+            Mod.Log.Debug?.Log($"  AssetBundleId: {config.CustomDropship.Visuals.AssetBundleId}  prefabPath: {config.CustomDropship.Visuals.PrefabPath}");
+            Mod.Log.Debug?.Log($"PREFAB_GO == null? {prefabGO == null}");
+
+            GameObject leopardModelJRootGO = leopardRootGO.FindFirstChildNamed("j_Root");
+            Mod.Log.Debug?.Log($"Instantiating prefab: {config.CustomDropship.Visuals.PrefabPath}");
+            GameObject dropshipRootGO = new(ModConsts.DROPSHIP_GO_NAME_COMBAT);
+            dropshipRootGO.transform.parent = leopardModelJRootGO.transform;
+            dropshipRootGO.transform.position = leopardModelJRootGO.transform.position;
+            dropshipRootGO.transform.rotation = leopardModelJRootGO.transform.rotation;
+            dropshipRootGO.transform.localScale = Vector3.one;
+            var dropshipGO = UnityEngine.Object.Instantiate(prefabGO, dropshipRootGO.transform);
+
+            // TODO: Make this a config
+            dropshipRootGO.transform.localEulerAngles = new(270f, 0f, 0f);
+
+            // TODO: Note in docs you should set layer = 20 for visibility
+            Mod.Log.Debug?.Log("Setting layer = 12 for all GameObjects");
+            dropshipGO.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER_COMBAT;
+            var children = dropshipGO.GetComponentsInChildren<GameObject>();
+            foreach (GameObject child in children)
+            {
+                child.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER_COMBAT;
+            }
+
+            GameObject leopardModelGO = leopardRootGO.FindFirstChildNamed("chrMdlVhcl_leopard");
+            SkinnedMeshRenderer leopardSkinnedMeshRenderer = leopardModelGO.GetComponent<SkinnedMeshRenderer>();
+            Material leopardMaterial = leopardSkinnedMeshRenderer.material;
+
+            // Update the mesh to use the battletech shader
+            Mod.Log.Debug?.Log("Updating shader for materials to BTS shader");
+            var dropship_mats = dropshipGO.GetComponentsInChildren<MeshRenderer>();
+            foreach (MeshRenderer childMeshRenderer in dropship_mats)
+            {
+                Mod.Log.Trace?.Log($"Setting shader to BT shader for render: {childMeshRenderer.gameObject.name}");
+                childMeshRenderer.material.shader = leopardMaterial.shader;
+                childMeshRenderer.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER_COMBAT;
+            }
+
+            //// Find the Animator component, if applicable
+            //Animator animator = dropshipGO.GetComponentInChildren<Animator>();
+            //if (animator != null)
+            //{
+            //    Mod.Log.Debug?.Log($"Identified animator component on GO: {animator.gameObject.name}");
+            //    ModState.CustomAnimator = animator;
+            //    animator.enabled = true;
+            //}
+
+            // Transfer the camo pattern texture
+            //Mod.Log.Debug?.Log("Updating camo holder texture.");
+            //GameObject camoholderGO = dropshipGO.FindFirstChildNamed("camoholder");
+            //MeshRenderer camoMeshRenderer = camoholderGO.GetComponent<MeshRenderer>();
+            //MechCustomization leopardMechCustomizationComp = leopardRootGO.GetComponent<MechCustomization>();
+            //leopardMechCustomizationComp.paintScheme.paintSchemeTex = (Texture2D)camoMeshRenderer.material.mainTexture;
+            //leopardMechCustomizationComp.UpdateHeraldry();
+
+            leopardModelGO.SetActive(false);
+
+            ModState.CombatDropshipRootGO = dropshipRootGO;
+            dropshipRootGO.SetActive(true);
         }
 
         private static void OverlayMeshes(DropshipConfig config, LeopardPrefabState leopardPrefabState, string dropshipRootName)
@@ -161,11 +239,11 @@ namespace UsedDropshipSalesman.Helper
             // HBS scenes expect layer = 20 for these to be visible. Force the issue.
             // TODO: Note in docs you should set layer = 20 for visibility
             Mod.Log.Debug?.Log("Setting layer = 20 for all GameObjects");
-            dropshipGO.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER;
+            dropshipGO.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER_SIMGAME;
             var children = dropshipGO.GetComponentsInChildren<GameObject>();
             foreach (GameObject child in children)
             {
-                child.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER;
+                child.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER_SIMGAME;
             }
 
             // Update the mesh to use the battletech shader
@@ -175,7 +253,7 @@ namespace UsedDropshipSalesman.Helper
             {
                 Mod.Log.Trace?.Log($"Setting shader to BT shader for render: {childMeshRenderer.gameObject.name}");
                 childMeshRenderer.material.shader = leopardPrefabState.BodyMat.shader;
-                childMeshRenderer.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER;
+                childMeshRenderer.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER_SIMGAME;
             }
 
             // Find the Animator component, if applicable
@@ -194,13 +272,12 @@ namespace UsedDropshipSalesman.Helper
             leopardPrefabState.CamoComp.paintSchemeTex = (Texture2D)camoMeshRenderer.material.mainTexture;
             leopardPrefabState.CamoComp.UpdateHeraldry();
 
-
             // Update the engines
             leopardPrefabState.ArgoEngineComp.gameObject.SetActive(false);
 
-            List<ParticleSystem> newEngineCores = new();
-            List<Light> newEngineLights = new();
-            List<BTFlare> newEngineFlares = new();
+            List<ParticleSystem> newEngineCores = [];
+            List<Light> newEngineLights = [];
+            List<BTFlare> newEngineFlares = [];
             Mod.Log.Debug?.Log("Updating engine attaches");
             foreach (String ap_name in config.CustomDropship.Visuals.AttachesEngines)
             {
@@ -448,9 +525,9 @@ namespace UsedDropshipSalesman.Helper
 
             if (state.ArgoEngineComp != null)
             {
-                state.DefaultAMECores = state.ArgoEngineComp.engineCores.ToArray<ParticleSystem>().ToList();
-                state.DefaultAMELights = state.ArgoEngineComp.engineLights.ToArray<Light>().ToList();
-                state.DefaultAMEFlares = state.ArgoEngineComp.engineFlares.ToArray<BTFlare>().ToList();
+                state.DefaultAMECores = [.. state.ArgoEngineComp.engineCores];
+                state.DefaultAMELights = [.. state.ArgoEngineComp.engineLights];
+                state.DefaultAMEFlares = [.. state.ArgoEngineComp.engineFlares];
             }
 
             return state;
@@ -458,19 +535,30 @@ namespace UsedDropshipSalesman.Helper
 
         public static void LoadAssetBundle(DropshipConfig config, Action<DropshipConfig> callback)
         {
-            // Check for a race 
+            if (ModState.AssetsBeingLoaded.Contains(config?.CustomDropship?.Visuals?.AssetBundleId))
+            {
+                Mod.Log.Warning?.Log($"Dropship assetbundle: '{config?.CustomDropship?.Visuals?.AssetBundleId}' already being loaded, skipping this request.");
+                return;
+            }
 
-            Mod.Log.Info?.Log($"Loading assetBundle for dropship: {config.CustomDropship.Description.Id}");
+            Mod.Log.Info?.Log($"Loading assetBundle '{config?.CustomDropship?.Visuals?.AssetBundleId}' for dropship: '{config?.CustomDropship?.Description?.Id}'");
             var abm = ModState.DataManagerUnityInstance.DataManager.AssetBundleManager;
             void onLoaded(AssetBundle ab)
             {
-                Mod.Log.Debug?.Log($" -- Loaded assetBundleId: {ab.name}");
+                Mod.Log.Debug?.Log($" -- Loaded assetBundleId: '{ab.name}'");
 
                 var assetBundle = abm.GetLoadedAssetBundle(ab.name);
-                Mod.Log.Trace?.Log($" -- All assets in bundle: {ab.name}");
+                Mod.Log.Trace?.Log($" -- All assets in bundle: '{ab.name}'");
                 foreach (string n in assetBundle.GetAllAssetNames())
                 {
                     Mod.Log.Trace?.Log($"  ---- {n}");
+                }
+
+                if (ModState.AssetsBeingLoaded.Contains(ab.name))
+                {
+                    // Unlock other loads
+                    Mod.Log.Debug?.Log($"Removing loading lock for assetBundle: '{ab.name}'");
+                    ModState.AssetsBeingLoaded.Remove(ab.name);
                 }
 
                 callback(config);

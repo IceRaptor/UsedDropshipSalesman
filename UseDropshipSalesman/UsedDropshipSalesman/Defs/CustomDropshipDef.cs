@@ -26,6 +26,44 @@ namespace UsedDropshipSalesman.Defs
         [JsonRequired]
         public List<DropshipUpgradeCategory> Upgrades { get; set; }
         
+        public void Init()
+        {
+            if (this.Visuals != null && this.Visuals.CombatVisuals != null)
+            {
+                if (this.Visuals.CombatVisuals.LocalPosition != null && this.Visuals.CombatVisuals.LocalPosition.Count == 3)
+                {
+                    this.Visuals.CombatVisuals.LocalPositionV = new Vector3
+                    {
+                        x = this.Visuals.CombatVisuals.LocalPosition[0],
+                        y = this.Visuals.CombatVisuals.LocalPosition[1],
+                        z = this.Visuals.CombatVisuals.LocalPosition[2]
+                    };
+                }
+
+                if (this.Visuals.CombatVisuals.LocalScale != null && this.Visuals.CombatVisuals.LocalScale.Count == 3)
+                {
+                    this.Visuals.CombatVisuals.LocalScaleV = new Vector3
+                    {
+                        x = this.Visuals.CombatVisuals.LocalScale[0],
+                        y = this.Visuals.CombatVisuals.LocalScale[1],
+                        z = this.Visuals.CombatVisuals.LocalScale[2]
+                    };
+                }
+
+                if (this.Visuals.CombatVisuals.LocalRotationEuler != null && this.Visuals.CombatVisuals.LocalRotationEuler.Count == 3)
+                {
+                    this.Visuals.CombatVisuals.LocalRotationEulerV = new Vector3
+                    {
+                        x = this.Visuals.CombatVisuals.LocalRotationEuler[0],
+                        y = this.Visuals.CombatVisuals.LocalRotationEuler[1],
+                        z = this.Visuals.CombatVisuals.LocalRotationEuler[2]
+                    };
+                }
+
+
+            }
+        }
+
         public bool Validate()
         {
             bool isValid = true;
@@ -56,7 +94,6 @@ namespace UsedDropshipSalesman.Defs
             // TODO: Validate default ID is present
             // TODO: Soft validate expected values
 
-
             // Validate dropbays
             if (this.DropBays == null)
             {
@@ -84,6 +121,20 @@ namespace UsedDropshipSalesman.Defs
         public string Icon;
     }
 
+    public record CombatVisuals
+    {
+        public bool VerticalLanding;
+        
+        public List<float> LocalPosition;
+        internal Vector3 LocalPositionV;
+        
+        public List<float> LocalScale;
+        internal Vector3 LocalScaleV;
+
+        public List<float> LocalRotationEuler;
+        internal Vector3 LocalRotationEulerV;
+    }
+
     public record DropshipVisuals
     {
         public String AssetBundleId;
@@ -91,6 +142,8 @@ namespace UsedDropshipSalesman.Defs
         public String AttachEngineGlow;
         public String AttachDecal;
         public List<String> AttachesEngines;
+
+        public CombatVisuals CombatVisuals;
     }
 
     public record DropshipRequirements

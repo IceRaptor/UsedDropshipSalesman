@@ -26,7 +26,6 @@ namespace UsedDropshipSalesman
         public const string ModLabel = "USEDDROPSHIP";
 
         internal static NullableLogger Log = NullableLogger.GetLogger("UsedDropshipSalesman", NullableLogger.TraceLogLevel);
-        internal static string ModDir;
         internal static ModConfig Config;
         internal static ModText LocalizedText;
         public static UDSSaveData ModSaveData = new();
@@ -35,9 +34,6 @@ namespace UsedDropshipSalesman
 
         public static void Init(string modDirectory, string settingsJSON)
         {
-            ModDir = modDirectory;
-
-            Exception settingsE = null;
             try
             {
                 string settingsFile = Path.Combine(modDirectory, "settings.json");
@@ -47,9 +43,12 @@ namespace UsedDropshipSalesman
             }
             catch (Exception e)
             {
-                settingsE = e;
                 Mod.Config = new ModConfig();
+                Log.Warning?.Log($"Failed to read settings file!", e);
             }
+
+            Log.Debug?.Log($"ModDir is:{modDirectory}");
+            Log.Debug?.Log($"mod.json settings are:({settingsJSON})");
 
             Assembly asm = Assembly.GetExecutingAssembly();
             FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
@@ -58,20 +57,8 @@ namespace UsedDropshipSalesman
             // Initialize the mod settings
             Mod.Config.Init();
 
-            Log.Debug?.Log($"ModDir is:{modDirectory}");
-            Log.Debug?.Log($"mod.json settings are:({settingsJSON})");
-
-            if (settingsE != null)
-            {
-                Log.Info?.Log($"ERROR reading settings file! Error was: {settingsE}");
-            }
-            else
-            {
-                Log.Info?.Log($"INFO: No errors reading settings file.");
-            }
-
             // Read localization
-            string localizationPath = Path.Combine(ModDir, "./localization.json");
+            string localizationPath = Path.Combine(modDirectory, "./localization.json");
             try
             {
                 string jsonS = File.ReadAllText(localizationPath);
@@ -125,6 +112,7 @@ namespace UsedDropshipSalesman
                         Mod.Log.Trace?.Log($"Deserializing context to CustomDropshipDef:\n'{fileContent}'");
                         CustomDropshipDef dropshipDef = JsonConvert.DeserializeObject<CustomDropshipDef>(fileContent);
 
+                        dropshipDef.Init();
                         bool isValid = dropshipDef.Validate();
                         if (isValid)
                         {

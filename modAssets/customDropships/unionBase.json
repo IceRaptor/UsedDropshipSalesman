@@ -8,7 +8,14 @@
     "prefabPath": "assets/character/vehicle/prefabs/uds/chrprfvhcl_uds_union.prefab",
     "attachEngineGlow": "ap_engine_lights_1",
     "attachDecal": "ap_decal",
-    "attachesEngines": [ "ap_engine_jets_1", "ap_engine_jets_2", "ap_engine_jets_3", "ap_engine_jets_4" ]
+    "attachesEngines": [ "ap_engine_jets_1", "ap_engine_jets_2", "ap_engine_jets_3", "ap_engine_jets_4" ],
+    "CombatVisuals" :
+    {
+      "VerticalLanding": true,
+      "LocalPosition" : [ 0.0, 0.0, 0.0 ],
+      "LocalScale" : [ 1.5, 1.5, 1.5 ],
+      "LocalRotationEuler" : [ 270.0, 0.0, 0.0 ]
+    }
   },
   "Costs": {
     "purchase": 30000,
