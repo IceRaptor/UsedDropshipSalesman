@@ -58,7 +58,7 @@ namespace UsedDropshipSalesman
             Mod.Config.Init();
 
             // Read localization
-            string localizationPath = Path.Combine(modDirectory, "./localization.json");
+            string localizationPath = Path.Combine(modDirectory, "./localized_text.json");
             try
             {
                 string jsonS = File.ReadAllText(localizationPath);
