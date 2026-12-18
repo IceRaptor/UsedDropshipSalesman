@@ -139,24 +139,7 @@ namespace UsedDropshipSalesman.Helper
                     anims[2].endValueColor = hovered; // ???
 
                 }
-
-                /*
-            //  systemId = "uixPrfIndc_SIM_argoUpgradePipUnavailable-element";
-            //  systemId = "uixPrfIndc_SIM_argoUpgradePipAvailable-element";
-            //  systemId = "uixPrfIndc_SIM_argoUpgradePip-element";
-            // TODO: Handle 'innate' states
-            string systemToCloneId = "uixPrfIndc_SIM_argoUpgradePipAvailable-element";
-            //if (item.isPurchased) { systemToCloneId = "uixPrfIndc_SIM_argoUpgradePip-element";  }
-            //else if (!item.isAvailable) { systemToCloneId = "uixPrfIndc_SIM_argoUpgradePipUnavailable-element"; }
-
-            SGEngineeringScreen engineeringScreen = ModState.SimGameSpaceController.sim.RoomManager.EngineeringRoom.engineeringScreen;
-            DataManager dm = engineeringScreen.uiManager.dataManager;
-            GameObject newUpgradeItemGO = dm.PooledInstantiate(systemToCloneId, BattleTechResourceType.UIModulePrefabs, null, null, upgradePipSlotsGO.transform);
-            newUpgradeItemGO.name = ModConsts.UPGRADE_PANEL_ITEM_PREFIX + upgradeDef.Description.Id;
-                 */
             }
-
-
         }
 
         public static void OverlayCustomUpgrades(List<DropshipUpgradeCategory> categories, SGEngineeringScreen engineeringScreen)

@@ -8,14 +8,14 @@ namespace UsedDropshipSalesman.Data
 {
     public class UDSSaveData
     {
-        public Dictionary<String, List<String>> PurchasedUpgrades = new Dictionary<String, List<String>>();
+        public Dictionary<String, List<String>> PurchasedUpgrades = [];
         public String CurrentDropshipId = ModConsts.FALLBACK_DROPSHIP_ID;
         public bool prefabDonorIsLeopard = true;
-        public List<String> PurchasedPersistentUpgrades = new List<String>();
+        public List<String> PurchasedPersistentUpgrades = [];
 
         public override string ToString()
         {
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append($"CurrentDropship: {CurrentDropshipId}  prefabDonorIsLeopard: {prefabDonorIsLeopard}");
             sb.Append($"Persistent Upgrades: [{String.Join(",", PurchasedPersistentUpgrades)}] ");
             foreach (KeyValuePair<String, List<String>> kvp in PurchasedUpgrades)
@@ -27,7 +27,7 @@ namespace UsedDropshipSalesman.Data
 
         public void Reset()
         {
-            PurchasedUpgrades = new Dictionary<string, List<string>>();
+            PurchasedUpgrades = [];
             CurrentDropshipId = ModConsts.FALLBACK_DROPSHIP_ID;
         }
     }

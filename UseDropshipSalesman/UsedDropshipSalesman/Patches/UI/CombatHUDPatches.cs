@@ -20,7 +20,7 @@ namespace UsedDropshipSalesman.Patches.UI
 {
 
     [HarmonyPatch(typeof(CombatHUD), "Init")]
-    [HarmonyPatch(new Type[] { typeof(CombatGameState) })]
+    [HarmonyPatch([typeof(CombatGameState)])]
     static class CombatHUD_Init
     {
         static void Postfix(CombatHUD __instance, CombatGameState Combat)
@@ -30,27 +30,6 @@ namespace UsedDropshipSalesman.Patches.UI
             if (__instance == null) return; // nothing to do
             if (__instance.Combat.ActiveContract.ContractTypeValue.IsSkirmish) return; // Nothing to do
             if (ModState.UDSCombatFrame != null) return; // already created
-
-            // Looking for: UIRoot / uixPrfPanl_HUD(Clone) / Representation / BottomHUD_LayoutGroup / MechWarriorTray
-            //GameObject EscMenuGO = __instance.RetreatEscMenu.gameObject;
-            //Mod.Log.Debug?.Log($"EscMenuGO is null? {EscMenuGO == null}  name: {EscMenuGO?.name}");
-            //GameObject layoutGroupGO = EscMenuGO.FindFirstChildNamed("LayoutGroup");
-            //Mod.Log.Debug?.Log($"layoutGroupGO is null? {layoutGroupGO == null}  name: {layoutGroupGO?.name}");
-
-            //GameObject newLayoutGroupGO = UnityEngine.Object.Instantiate(layoutGroupGO, layoutGroupGO.transform.parent);
-            //newLayoutGroupGO.transform.localPosition = new Vector3(-120, -80, 0);
-
-            //// Remove the buttons that were added during the clone operation
-            ////   - RetreatButton, EscButton, MenuButton, HelpButton
-            //foreach (Transform child in newLayoutGroupGO.transform)
-            //{
-            //    child.gameObject.SetActive(false);
-            //}
-
-            // Root needs RectTransform, HorizontalLayoutGroup, ContentSizeFilter
-
-            // ROOT OFF PHASE TRACKER
-            // uixPrfPanl_phaseTrack(Clone) / Representation / turnIndicators / playerTurn / playerT_BG (1)
 
             // Create the root GO to hang everything under
             Mod.Log.Trace?.Log("CREATING UDS_DROPSHIP_BTN_ROOT");
@@ -64,7 +43,7 @@ namespace UsedDropshipSalesman.Patches.UI
     }
 
     [HarmonyPatch(typeof(CombatHUD), "OnCombatGameDestroyed")]
-    [HarmonyPatch(new Type[] { })]
+    [HarmonyPatch([])]
     static class CombatHUD_OnCombatGameDestroyed
     {
         static void Postfix(CombatHUD __instance)

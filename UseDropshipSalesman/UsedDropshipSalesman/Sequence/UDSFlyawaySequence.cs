@@ -75,7 +75,7 @@ namespace UsedDropshipSalesman.Sequence
             startDirection = directionStart;
             this.speed = speed;
             state = SequenceState.None;
-            Mod.Log.Info?.Log($"Created UDSFlyAwaySequence with actor: {actor?.DisplayName} at startDirection: {directionStart} and speed: {speed}");
+            Mod.Log.Info?.Log($"UDSFlyAwaySequence::Created with actor: {actor?.DisplayName} at startDirection: {directionStart} and speed: {speed}");
         }
 
         public void SetState(SequenceState newState)
@@ -91,12 +91,12 @@ namespace UsedDropshipSalesman.Sequence
                             Vector3 vector = startDirection;
                             vector.Normalize();
                             velocity = vector * speed;
-                            Mod.Log.Trace?.Log($"UDSArtillerySequence::FlyingAway");
+                            Mod.Log.Trace?.Log($"UDSFlyAwaySequence::FlyingAway");
                             break;
                         }
                     case SequenceState.Finished:
                         CleanupAttacker();
-                        Mod.Log.Trace?.Log($"UDSArtillerySequence::Finished");
+                        Mod.Log.Trace?.Log($"UDSFlyAwaySequence::Finished");
                         break;
                 }
             }

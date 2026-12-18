@@ -37,13 +37,14 @@ namespace UsedDropshipSalesman.Patches
             Mod.Log.Debug?.Log($"Adding additional stats");
             __instance.companyStats.AddStatistic<int>(ModConsts.STAT_ADDITIONAL_DROP_TONNAGE, 0);
             __instance.companyStats.AddStatistic<int>(ModConsts.STAT_ADDITIONAL_BERTHS, 0);
+            
             Mod.Log.Debug?.Log($"Iterating customHangers");
-            foreach (CustomHangarDef customHangarDef in CustomHangarHelper.listHangars)
+            foreach (string hangarId in UpgradeHelper.AllCustomHangarIds())
             {
-                String hangarLabel = CustomHangarHelper.GetHangarLabel(customHangarDef?.Description?.Id);
+                String hangarLabel = CustomHangarHelper.GetHangarLabel(hangarId);
                 String customStat = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarLabel}";
                 Mod.Log.Debug?.Log($"Adding statistic for customHangar: {hangarLabel} as: {customStat}");
-                __instance.companyStats.AddStatistic<String>(customStat, String.Empty);
+                __instance.companyStats.AddStatistic<int>(customStat, 0);
             }
 
             // Force there to be 3 full mechbays for all ships, and let CU constraints handle the rest
@@ -57,6 +58,7 @@ namespace UsedDropshipSalesman.Patches
         static void Postfix(GameInstanceSave gameInstanceSave, SimGameState __instance)
         {
             Mod.Log.Trace?.Log("==== SimGameState_Rehydrate - entered.");
+
             if (!__instance.CompanyStats.ContainsStatistic(ModConsts.STAT_CURRENT_DROPSHIP))
             {
                 Mod.Log.Debug?.Log($"Game without UDS stats loaded, initializing to default dropship: {Mod.Config.FallbackDropship}");
@@ -74,12 +76,12 @@ namespace UsedDropshipSalesman.Patches
                 __instance.companyStats.AddStatistic<int>(ModConsts.STAT_ADDITIONAL_BERTHS, 0);
 
                 Mod.Log.Debug?.Log($"Iterating customHangers");
-                foreach (CustomHangarDef customHangarDef in CustomHangarHelper.listHangars)
+                foreach (string hangarId in UpgradeHelper.AllCustomHangarIds())
                 {
-                    String hangarLabel = CustomHangarHelper.GetHangarLabel(customHangarDef?.Description?.Id);
+                    String hangarLabel = CustomHangarHelper.GetHangarLabel(hangarId);
                     String customStat = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarLabel}";
                     Mod.Log.Debug?.Log($"Adding statistic for customHangar: {hangarLabel} as: {customStat}");
-                    __instance.companyStats.AddStatistic<String>(customStat, String.Empty);
+                    __instance.companyStats.AddStatistic<int>(customStat, 0);
                 }
 
                 // Save the dropship state
@@ -91,6 +93,70 @@ namespace UsedDropshipSalesman.Patches
             {
                 Mod.Log.Debug?.Log($"Current dropship is: {__instance.CompanyStats.GetValue<String>(ModConsts.STAT_CURRENT_DROPSHIP)}");
                 Mod.Log.Debug?.Log($"SaveState is: {Mod.ModSaveData}");
+            }
+
+            // FIX CORRUPTED customHangers that were set as strings instead of ints
+            Mod.Log.Debug?.Log($"UPSERTING customHanger defs");
+            foreach (string hangarId in UpgradeHelper.AllCustomHangarIds())
+            {
+                String customStatName = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarId}";
+                if (__instance.CompanyStats.ContainsStatistic(customStatName))
+                {
+                    Statistic customHangarStat = __instance.CompanyStats.GetStatistic(customStatName);
+                    Mod.Log.Info?.Log($"CustomHangar stat: '{customStatName}' detected with value type: {customHangarStat.ValueType()}");
+                    if (customHangarStat.ValueType() == typeof(String))
+                    {
+                        Mod.Log.Info?.Log($" BORKED=> stat: {customHangarStat.name} has currentValue: '{customHangarStat.value}' and valueType: {customHangarStat.ValueType()}");
+
+                        Int32.TryParse(customHangarStat.Value<String>(), out int currentVal);
+                        __instance.CompanyStats.RemoveStatistic(customStatName);
+
+                        // Re-add the stat
+                        __instance.companyStats.AddStatistic<int>(customStatName, 0);
+                        Statistic newStat = __instance.CompanyStats.GetStatistic(customStatName);
+                        newStat.SetValue<int>(currentVal);
+                        Mod.Log.Info?.Log($" FIXED=> stat: {newStat.name} has currentValue: '{newStat.value}' and valueType: {newStat.ValueType()}");
+
+                        // TODO: Iterate shipUpgradeDefs to fix missing capacity
+                        foreach (ShipModuleUpgrade shipModuleUpgrade in __instance.ShipUpgrades)
+                        {
+                            if (shipModuleUpgrade.Stats != null && shipModuleUpgrade.Stats.Length > 0)
+                            {
+                                foreach (SimGameStat simGameStat in shipModuleUpgrade.Stats)
+                                {
+                                    if (!String.IsNullOrEmpty(simGameStat.name) && String.Equals(simGameStat.name, customStatName))
+                                    {
+                                        Mod.Log.Info?.Log($" ShipModuleUpgrade: {shipModuleUpgrade?.Description?.Id} has stat: {customStatName}, applying modifier");
+                                        newStat.SetValue<int>(newStat.Value<int>() + simGameStat.ToInt());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    // Stat is missing, add it
+                    __instance.companyStats.AddStatistic<int>(customStatName, 0);
+
+                    // TODO: Iterate shipUpgradeDefs to fix missing capacity
+                    Statistic newStat = __instance.CompanyStats.GetStatistic(customStatName);
+                    foreach (ShipModuleUpgrade shipModuleUpgrade in __instance.ShipUpgrades)
+                    {
+                        if (shipModuleUpgrade.Stats != null && shipModuleUpgrade.Stats.Length > 0)
+                        {
+                            foreach (SimGameStat simGameStat in shipModuleUpgrade.Stats)
+                            {
+                                if (!String.IsNullOrEmpty(simGameStat.name) && String.Equals(simGameStat.name, customStatName))
+                                {
+                                    Mod.Log.Info?.Log($" ShipModuleUpgrade: {shipModuleUpgrade?.Description?.Id} has stat: {customStatName}, applying modifier");
+                                    newStat.SetValue<int>(newStat.Value<int>() + simGameStat.ToInt());
+                                }
+                            }
+                        }
+                    }
+
+                }
             }
 
             // Force there to be 3 full mechbays for all ships, and let CU constraints handle the rest

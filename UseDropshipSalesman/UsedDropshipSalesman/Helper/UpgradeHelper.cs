@@ -19,6 +19,18 @@ namespace UsedDropshipSalesman.Helper
 
     public static class UpgradeHelper
     {
+        public static List<string> AllCustomHangarIds()
+        {
+            List<string> allHangars = [];
+            foreach (CustomHangarDef customHangarDef in CustomHangarHelper.listHangars)
+            {
+                allHangars.Add(customHangarDef?.Description?.Id);
+            }
+            allHangars.Add(CustomHangarHelper.BASE_HANGAR_ID);
+
+            return allHangars;
+        }
+
         // Invoke CU lance control APIs to fixate drop sizes
         public static void UpdateDropConfig(DropshipConfig config)
         {
@@ -38,7 +50,7 @@ namespace UsedDropshipSalesman.Helper
         public static void UpdateHangarConfig(DropshipConfig config, SimGameState sgs)
         {
             Mod.Log.Info?.Log($"Updating CU hangarConfig to support hangars: ");
-            Dictionary<string, CustomHangarConstraint> constraints = new();
+            Dictionary<string, CustomHangarConstraint> constraints = [];
             foreach (DropshipHangarBay bay in config.CustomDropship.HangarBays)
             {
                 Mod.Log.Info?.Log($" -- bay: {bay.bayId}  base: {bay.baseBays}  max: {bay.maxBays}");
@@ -165,12 +177,13 @@ namespace UsedDropshipSalesman.Helper
                 SimGameStat[] stats = smu.Stats;
                 foreach (SimGameStat companyStat in stats)
                 {
-                    Mod.Log.Debug?.Log($" -- Resetting statistic: {companyStat.name}");
+                    Mod.Log.Debug?.Log($" -- Resetting statistic: {companyStat.name} with value: {companyStat.value}");
                     //sim.CompanyStats.RemoveStatistic(companyStat.name);
                     // Vanilla logic is to remove the stats when we revert the shipUpgradeDef, but this *removes* it. Which means it can't be set again. 
                     // Isntead, use a Reset to revert to the default value instead
                     Statistic stat = sim.CompanyStats.GetStatistic(companyStat.name);
                     stat.Reset();
+                    Mod.Log.Debug?.Log($" --   statistic value now: {companyStat.value}");
                 }
             }
             
@@ -239,9 +252,9 @@ namespace UsedDropshipSalesman.Helper
                 else { currentUnitCountPerHangar.Add(hangarId, 1); }
             }
 
-            List<string> allHangars = allHangars = CustomHangarHelper.listHangars.Select(chd => chd.Description.Id).ToList();
-            allHangars.Insert(0, CustomHangarHelper.BASE_HANGAR_ID);
-            Dictionary<string, DropshipHangarBay> newHangarConfigs = newConfig.CustomDropship.HangarBays.ToList()
+            List<string> allHangars = UpgradeHelper.AllCustomHangarIds();
+            Dictionary<string, DropshipHangarBay> newHangarConfigs = 
+                newConfig.CustomDropship.HangarBays.ToList()
                 .Distinct().ToDictionary(bayCfg => bayCfg.bayId);
             foreach (string hangarId in allHangars)
             {
@@ -250,6 +263,7 @@ namespace UsedDropshipSalesman.Helper
                 {
                     DropshipHangarBay dropshipHangarBay = newHangarConfigs[hangarId];
                     string additionalHangarsStatName = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarId}";
+                    // TODO: UGH, ADDITIONAL HANGERS CAN CARRY OVER OR NOT. UGH
                     int additionalHangars = sgs.companyStats.GetValue<int>(additionalHangarsStatName);
                     int newConstraintSize = dropshipHangarBay.baseBays + additionalHangars;
                     if (newConstraintSize > dropshipHangarBay.maxBays) { newConstraintSize = dropshipHangarBay.maxBays; }
@@ -261,8 +275,8 @@ namespace UsedDropshipSalesman.Helper
                         Mod.Log.Info?.Log($"New dropship hangar {CustomHangarHelper.GetHangarLabel(hangarId)} limit is {newConstraintSize}, there are {currentUnitCountPerHangar[hangarId]} units active or readying.");
                         string hangarLimitWarning = new Text(
                             Mod.LocalizedText.UI_Elements[ModText.LT_UI_UDS_UPGRADE_BLOCKED_REASON_HANGAR_LIMIT],
-                                new object[] { CustomHangarHelper.GetHangarLabel(hangarId), newConstraintSize, currentUnitCountPerHangar[hangarId] })
-                            .ToString();
+                            [CustomHangarHelper.GetHangarLabel(hangarId), newConstraintSize, currentUnitCountPerHangar[hangarId]]
+                        ).ToString();
                         blockedReasons.Add(hangarLimitWarning);
                         hasBlockingIssues = true;
                     }
