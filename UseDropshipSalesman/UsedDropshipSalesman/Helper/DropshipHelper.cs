@@ -186,23 +186,6 @@ namespace UsedDropshipSalesman.Helper
                 childMeshRenderer.gameObject.layer = ModConsts.HBS_LEOPARD_PREFAB_LAYER_COMBAT;
             }
 
-            //// Find the Animator component, if applicable
-            //Animator animator = dropshipGO.GetComponentInChildren<Animator>();
-            //if (animator != null)
-            //{
-            //    Mod.Log.Debug?.Log($"Identified animator component on GO: {animator.gameObject.name}");
-            //    ModState.CustomAnimator = animator;
-            //    animator.enabled = true;
-            //}
-
-            // Transfer the camo pattern texture
-            //Mod.Log.Debug?.Log("Updating camo holder texture.");
-            //GameObject camoholderGO = dropshipGO.FindFirstChildNamed("camoholder");
-            //MeshRenderer camoMeshRenderer = camoholderGO.GetComponent<MeshRenderer>();
-            //MechCustomization leopardMechCustomizationComp = leopardRootGO.GetComponent<MechCustomization>();
-            //leopardMechCustomizationComp.paintScheme.paintSchemeTex = (Texture2D)camoMeshRenderer.material.mainTexture;
-            //leopardMechCustomizationComp.UpdateHeraldry();
-
             leopardModelGO.SetActive(false);
 
             ModState.CombatDropshipRootGO = dropshipRootGO;

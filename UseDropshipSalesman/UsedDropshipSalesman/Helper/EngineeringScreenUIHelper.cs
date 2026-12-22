@@ -92,14 +92,6 @@ namespace UsedDropshipSalesman.Helper
             {
                 Mod.Log.Debug?.Log($"Processing icons for category: {categoryGO.name}");
 
-                //Mod.Log.Debug?.Log("Engineering Screen has:\n" +
-                //    $"  PurchasedUpgrades: {String.Join(",", engineeringScreen.PurchasedUpgrades.Select(smu => smu.Description.Id).ToArray())}\n" +
-                //    $"  AvailableUpgrades: {String.Join(",", engineeringScreen.AvailableUpgrades.Select(smu => smu.Description.Id).ToArray())}\n"
-                //    );
-                //Mod.Log.Debug?.Log($"Ship has {engineeringScreen.simState.PurchasedArgoUpgrades.Count} purchased upgrades: [{String.Join(",", engineeringScreen.simState.PurchasedArgoUpgrades)}]");
-                //String shipUpgrades = String.Join(", ", engineeringScreen.simState.ShipUpgrades.Select(su => su.Description.Id).ToList());
-                //Mod.Log.Debug?.Log($"Ship has {engineeringScreen.simState.ShipUpgrades.Count} installed upgrades: [{shipUpgrades}]");
-
                 SGEngineeringShipUpgradePip[] upgradePipComps = categoryGO.transform.GetComponentsInChildren<SGEngineeringShipUpgradePip>();
                 foreach (SGEngineeringShipUpgradePip pip in upgradePipComps)
                 {
