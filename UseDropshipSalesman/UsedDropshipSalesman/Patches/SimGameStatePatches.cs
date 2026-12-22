@@ -25,7 +25,7 @@ namespace UsedDropshipSalesman.Patches
     {
         static void Postfix(SimGameState __instance)
         {
-            Mod.Log.Trace?.Log("==== SimGameState_InitCompanyStats - entered.");
+            Mod.Log.Trace?.Log("==== SimGameState_InitCompanyStats::Postfix - entered.");
             __instance.companyStats.AddStatistic<String>(ModConsts.STAT_CURRENT_DROPSHIP, Mod.Config.FallbackDropship);
 
             Mod.Log.Debug?.Log($"Adding button stats");
@@ -55,9 +55,15 @@ namespace UsedDropshipSalesman.Patches
     [HarmonyPatch(typeof(SimGameState), "Rehydrate")]
     static class SimGameState_Rehydrate
     {
+
+        static void Prefix(GameInstanceSave gameInstanceSave, SimGameState __instance)
+        {
+            Mod.Log.Trace?.Log("==== SimGameState_Rehydrate::Prefix - entered.");
+        }
+
         static void Postfix(GameInstanceSave gameInstanceSave, SimGameState __instance)
         {
-            Mod.Log.Trace?.Log("==== SimGameState_Rehydrate - entered.");
+            Mod.Log.Trace?.Log("==== SimGameState_Rehydrate::Postfix - entered.");
 
             if (!__instance.CompanyStats.ContainsStatistic(ModConsts.STAT_CURRENT_DROPSHIP))
             {
@@ -136,6 +142,7 @@ namespace UsedDropshipSalesman.Patches
                 }
                 else
                 {
+                    Mod.Log.Info?.Log($"CustomHangar stat: '{customStatName}' missing, adding it.");
                     // Stat is missing, add it
                     __instance.companyStats.AddStatistic<int>(customStatName, 0);
 
@@ -161,6 +168,11 @@ namespace UsedDropshipSalesman.Patches
 
             // Force there to be 3 full mechbays for all ships, and let CU constraints handle the rest
             __instance.companyStats.Set<int>(__instance.Constants.Story.MechBayPodsID, 3);
+
+            // Finally, update all the hangars again. This will also fire on InitFromSave (for new careers) but needs to be here for existing ones
+            Mod.Config.Dropships.TryGetValue(Mod.ModSaveData.CurrentDropshipId, out DropshipConfig newConfig);
+            UpgradeHelper.UpdateDropConfig(newConfig);
+            UpgradeHelper.UpdateHangarConfig(newConfig, __instance);
         }
     }
 
@@ -401,7 +413,7 @@ namespace UsedDropshipSalesman.Patches
     {
         static void Postfix(SimGameState __instance)
         {
-            Mod.Log.Trace?.Log("==== SimGameState_InitFromSave - entered");
+            Mod.Log.Trace?.Log("==== SimGameState_InitFromSave::Postfix - entered");
 
             // Update CAC settings on save load
             Mod.Config.Dropships.TryGetValue(Mod.ModSaveData.CurrentDropshipId, out DropshipConfig newConfig);
