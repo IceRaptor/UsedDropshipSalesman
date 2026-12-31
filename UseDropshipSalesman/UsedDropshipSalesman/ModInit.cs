@@ -101,78 +101,127 @@ namespace UsedDropshipSalesman
             if (customResources != null && customResources.Count > 0)
             {
 
-                Mod.Log.Debug?.Log(" --- LOADING CUSTOM DROPSHIPS ---");
-                customResources.TryGetValue(ModConsts.CUSTOM_RESOURCE_DROPSHIP_CONFIG, out Dictionary<string, VersionManifestEntry> dropshipConfigEntries);
-                foreach (KeyValuePair<string, VersionManifestEntry> kvp in dropshipConfigEntries)
+                Mod.Log.Debug?.Log(" --- LOADING UDS DROPSHIPS ---");
+                bool hasDropshipDefs = customResources.TryGetValue(ModConsts.CUSTOM_RESOURCE_DROPSHIP_CONFIG, out Dictionary<string, VersionManifestEntry> dropshipDefEntries);
+                if (hasDropshipDefs)
                 {
-                    Mod.Log.Debug?.Log($"Loading customDropshipDef: {kvp.Key} from path: {kvp.Value.FilePath}");
-                    try
-                    { 
-                        string fileContent = File.ReadAllText(kvp.Value.FilePath);
-                        Mod.Log.Trace?.Log($"Deserializing context to CustomDropshipDef:\n'{fileContent}'");
-                        CustomDropshipDef dropshipDef = JsonConvert.DeserializeObject<CustomDropshipDef>(fileContent);
-
-                        dropshipDef.Init();
-                        bool isValid = dropshipDef.Validate();
-                        if (isValid)
-                        {
-                            Mod.Log.Debug?.Log($"Adding dropshipDef with ID: {dropshipDef.Description.Id} to available dropships.");
-                            DropshipConfig newConfig = new() { CustomDropship = dropshipDef };
-                            Mod.Config.Dropships.Add(dropshipDef.Description.Id, newConfig);
-
-                        }
-                        else
-                        {
-                            Mod.Log.Warning?.Log($"Dropship {dropshipDef?.Description?.Id} failed validation, skipping.!");
-                            var jsonString = JsonConvert.SerializeObject(dropshipDef, Formatting.Indented, 
-                                new JsonConverter[] { new StringEnumConverter() });
-                            Mod.Log.Warning?.Log($" -- Generated object: {jsonString}");
-                        }
-
-                    }
-                    catch (Exception ex)
+                    foreach (KeyValuePair<string, VersionManifestEntry> kvp in dropshipDefEntries)
                     {
-                        Mod.Log.Warning?.Log("Failed to read custom dropship!", ex);
+                        Mod.Log.Debug?.Log($"Loading UDSDropshipDef: {kvp.Key} from path: {kvp.Value.FilePath}");
+                        try
+                        {
+                            string fileContent = File.ReadAllText(kvp.Value.FilePath);
+                            Mod.Log.Trace?.Log($"Deserializing context to UDSDropshipDef:\n'{fileContent}'");
+                            UDSDropshipDef dropshipDef = JsonConvert.DeserializeObject<UDSDropshipDef>(fileContent);
+
+                            dropshipDef.Init();
+                            bool isValid = dropshipDef.Validate();
+                            if (isValid)
+                            {
+                                Mod.Log.Debug?.Log($"Adding UDSDropshipDef with ID: {dropshipDef.Description.Id} to available dropships.");
+                                DropshipConfig newConfig = new() { CustomDropship = dropshipDef };
+                                Mod.Config.Dropships.Add(dropshipDef.Description.Id, newConfig);
+
+                            }
+                            else
+                            {
+                                Mod.Log.Warning?.Log($"Dropship {dropshipDef?.Description?.Id} failed validation, skipping.!");
+                                var jsonString = JsonConvert.SerializeObject(dropshipDef, Formatting.Indented, [new StringEnumConverter()]);
+                                Mod.Log.Warning?.Log($" -- Generated object: {jsonString}");
+                            }
+
+                        }
+                        catch (Exception ex)
+                        {
+                            Mod.Log.Warning?.Log("Failed to read UDSDropshipDef!", ex);
+                        }
                     }
+                }
+                else
+                {
+                    Mod.Log.Error?.Log("No UDSDropshipDefs configured, mod will not function properly! Check your config.");
                 }
                 Mod.Log.Debug?.Log(" --- DONE ---");
 
-                Mod.Log.Debug?.Log(" --- LOADING CUSTOM COMMAND ACTIONS ---");
-                customResources.TryGetValue(ModConsts.CUSTOM_RESOURCE_COMMAND_ACTION_EFFECTS, out Dictionary<string, VersionManifestEntry> actionConfigEntries);
-                foreach (KeyValuePair<string, VersionManifestEntry> kvp in actionConfigEntries)
+                Mod.Log.Debug?.Log(" --- LOADING UDS COMMAND ACTIONS ---");
+                bool hasCommandActions = customResources.TryGetValue(ModConsts.CUSTOM_RESOURCE_COMMAND_ACTION_EFFECTS, out Dictionary<string, VersionManifestEntry> commandActionDefEntries);
+                if (hasCommandActions)
                 {
-                    Mod.Log.Debug?.Log($"Loading CustomCommandActionEffectsDef: {kvp.Key} from path: {kvp.Value.FilePath}");
-                    try
+                    foreach (KeyValuePair<string, VersionManifestEntry> kvp in commandActionDefEntries)
                     {
-                        string fileContent = File.ReadAllText(kvp.Value.FilePath);
-                        Mod.Log.Trace?.Log($"Deserializing context to CustomCommandActionEffectsDef:\n'{fileContent}'");
-                        CustomCommandActionEffectsDef commandActionDef = JsonConvert.DeserializeObject<CustomCommandActionEffectsDef>(fileContent);
-                        foreach (JObject jObject in commandActionDef.EffectsData)
+                        Mod.Log.Debug?.Log($"Loading UDSCommandActionEffectsDef: {kvp.Key} from path: {kvp.Value.FilePath}");
+                        try
                         {
-                            EffectData effectData = new();
-                            effectData.FromJSON(jObject.ToString());
-                            commandActionDef.Effects.Add(effectData);
-                        }
+                            string fileContent = File.ReadAllText(kvp.Value.FilePath);
+                            Mod.Log.Trace?.Log($"Deserializing context to UDSCommandActionEffectsDef:\n'{fileContent}'");
+                            UDSCommandActionEffectsDef commandActionDef = JsonConvert.DeserializeObject<UDSCommandActionEffectsDef>(fileContent);
+                            foreach (JObject jObject in commandActionDef.EffectsData)
+                            {
+                                EffectData effectData = new();
+                                effectData.FromJSON(jObject.ToString());
+                                commandActionDef.Effects.Add(effectData);
+                            }
 
-                        bool isValid = commandActionDef.Validate();
-                        if (isValid)
-                        {
-                            Mod.Log.Debug?.Log($"Adding customCommandActionEffectsDef with ID: {commandActionDef.Description.Id} to available commandActions.");
-                            Mod.Config.CommandActionEffects.Add(commandActionDef.Description.Id, commandActionDef);
+                            bool isValid = commandActionDef.Validate();
+                            if (isValid)
+                            {
+                                Mod.Log.Debug?.Log($"Adding UDSCommandActionEffectsDef with ID: {commandActionDef.Description.Id} to available commandActions.");
+                                Mod.Config.CommandActionEffects.Add(commandActionDef.Description.Id, commandActionDef);
 
+                            }
+                            else
+                            {
+                                Mod.Log.Warning?.Log($"UDSCommandActionEffectsDef {commandActionDef?.Description?.Id} failed validation, skipping.!");
+                            }
                         }
-                        else
+                        catch (Exception ex)
                         {
-                            Mod.Log.Warning?.Log($"customCommandActionEffectsDef {commandActionDef?.Description?.Id} failed validation, skipping.!");
+                            Mod.Log.Warning?.Log("Failed to read UDSCommandActionEffectsDef!", ex);
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        Mod.Log.Warning?.Log("Failed to read custom command action!", ex);
-                    }
+                }
+                else
+                {
+                    Mod.Log.Warning?.Log("No UDSCommandActionEffectDefs provided, ensure no command actions require effects.");
                 }
                 Mod.Log.Debug?.Log(" --- DONE ---");
 
+                Mod.Log.Debug?.Log(" --- LOADING UDS HANGAR DEFS ---");
+                bool hasHangarDefs = customResources.TryGetValue(ModConsts.CUSTOM_RESOURCE_HANGAR, out Dictionary<string, VersionManifestEntry> hangarDefEntrries);
+                if (hasHangarDefs)
+                {
+                    foreach (KeyValuePair<string, VersionManifestEntry> kvp in hangarDefEntrries)
+                    {
+                        Mod.Log.Debug?.Log($"Loading UDSHangarDef: {kvp.Key} from path: {kvp.Value.FilePath}");
+                        try
+                        {
+                            string fileContent = File.ReadAllText(kvp.Value.FilePath);
+                            Mod.Log.Trace?.Log($"Deserializing context to CustomCommandActionEffectsDef:\n'{fileContent}'");
+                            UDSHangarDef hangarDef = JsonConvert.DeserializeObject<UDSHangarDef>(fileContent);
+
+                            bool isValid = hangarDef.Validate();
+                            if (isValid)
+                            {
+                                Mod.Log.Debug?.Log($"Adding UDSHangarDef with ID: {hangarDef.Description.Id} to available hangarDefs.");
+                                Mod.Config.Hangars.Add(hangarDef.Description.Id, hangarDef);
+
+                            }
+                            else
+                            {
+                                Mod.Log.Warning?.Log($"UDSHangarDef {hangarDef?.Description?.Id} failed validation, skipping.!");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Mod.Log.Warning?.Log("Failed to read UDSHangarDef!", ex);
+                        }
+                    }
+                }
+                else
+                {
+                    Mod.Log.Warning?.Log("No UDSHangarDef provided, all units will be funneled into the main hangar");
+                }
+                Mod.Log.Debug?.Log(" --- DONE ---");
             }
 
             // Make sure to log the config after everything loads and is defaulted

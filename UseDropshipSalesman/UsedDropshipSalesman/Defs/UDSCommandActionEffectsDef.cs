@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace UsedDropshipSalesman.Defs
 {
     [JsonObject]
-    public class CustomCommandActionEffectsDef
+    public class UDSCommandActionEffectsDef
     {
         [JsonRequired]
         public UDSActionDescription Description { get; set; }
@@ -19,7 +19,7 @@ namespace UsedDropshipSalesman.Defs
 
         public List<EffectData> Effects { get; set; }
 
-        public CustomCommandActionEffectsDef()
+        public UDSCommandActionEffectsDef()
         {
             Effects = new();
         }

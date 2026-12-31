@@ -13,8 +13,8 @@ namespace UsedDropshipSalesman
 {
     public record DropshipConfig
     {
-        CustomDropshipDef _customDropshipDef;
-        public CustomDropshipDef CustomDropship { 
+        UDSDropshipDef _customDropshipDef;
+        public UDSDropshipDef CustomDropship { 
             get => _customDropshipDef;
             set {
                 _customDropshipDef = value;
@@ -26,7 +26,7 @@ namespace UsedDropshipSalesman
         public List<String> AllUpgradeIds;
         public List<String> InnateUpgradeIds;
 
-        private void PopulateUpgrades(CustomDropshipDef customDropshipDef)
+        private void PopulateUpgrades(UDSDropshipDef customDropshipDef)
         {
             Mod.Log.Debug?.Log(" -- Aggregating upgrades.");
 
@@ -79,8 +79,9 @@ namespace UsedDropshipSalesman
         public ColorConfig Colors;
         public List<int> StrafeAllowedWeaponCategoryIDs;
 #pragma warning restore 0649
-        public Dictionary<String, DropshipConfig> Dropships = new();
-        public Dictionary<String, CustomCommandActionEffectsDef> CommandActionEffects = new();
+        public Dictionary<String, DropshipConfig> Dropships = [];
+        public Dictionary<String, UDSCommandActionEffectsDef> CommandActionEffects = [];
+        public Dictionary<string, UDSHangarDef> Hangars = [];
 
         internal void LogConfig()
         {
@@ -111,7 +112,7 @@ namespace UsedDropshipSalesman
             Mod.Log.Info?.Log("  --- DROPSHIPS CONFIG ---");
             foreach (KeyValuePair<string, DropshipConfig> kvp in Dropships)
             {
-                CustomDropshipDef customDropship = kvp.Value.CustomDropship;
+                UDSDropshipDef customDropship = kvp.Value.CustomDropship;
                 Mod.Log.Info?.Log($"  DropshipID: {kvp.Key}");
                 Mod.Log.Info?.Log("  ---- VISUALS");
                 Mod.Log.Info?.Log($" assetBundleID          : {customDropship.Visuals.AssetBundleId}");
@@ -161,9 +162,9 @@ namespace UsedDropshipSalesman
 
             Mod.Log.Info?.Log("");
             Mod.Log.Info?.Log("  --- COMMAND ACTION CONFIG ---");
-            foreach (KeyValuePair<string, CustomCommandActionEffectsDef> kvp in this.CommandActionEffects)
+            foreach (KeyValuePair<string, UDSCommandActionEffectsDef> kvp in this.CommandActionEffects)
             {
-                CustomCommandActionEffectsDef actionsEffectDef = kvp.Value;
+                UDSCommandActionEffectsDef actionsEffectDef = kvp.Value;
                 Mod.Log.Info?.Log($"  CommandActionEffectId: {kvp.Key}");
                 Mod.Log.Info?.Log($"  Description.Id: '{actionsEffectDef.Description.Id}'  Description.Name: '{actionsEffectDef.Description.Name}'");
                 Mod.Log.Info?.Log($"description.EffectSuffix: '{actionsEffectDef.Description.EffectSuffix}'");

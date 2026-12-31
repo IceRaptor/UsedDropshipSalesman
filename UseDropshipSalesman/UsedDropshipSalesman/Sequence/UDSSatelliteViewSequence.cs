@@ -43,7 +43,7 @@ namespace UsedDropshipSalesman.Sequence
 
         public float Radius { get; private set; }
 
-        public CustomCommandActionEffectsDef ActionEffectsDef { get; private set;  }
+        public UDSCommandActionEffectsDef ActionEffectsDef { get; private set;  }
         
         public List<AbstractActor> Targets { get; private set; }
 
@@ -64,7 +64,7 @@ namespace UsedDropshipSalesman.Sequence
             LocalPlayerTeam = base.Combat.LocalPlayerTeam;
             state = SequenceState.None;
 
-            bool hasEffect = Mod.Config.CommandActionEffects.TryGetValue(commandActionDefId, out CustomCommandActionEffectsDef actionEffectDef);
+            bool hasEffect = Mod.Config.CommandActionEffects.TryGetValue(commandActionDefId, out UDSCommandActionEffectsDef actionEffectDef);
             if (hasEffect) { this.ActionEffectsDef = actionEffectDef; }
 
             Mod.Log.Info?.Log($"Created UDSSatelliteSequence at pos: {targetPos} with radius: {radius}");

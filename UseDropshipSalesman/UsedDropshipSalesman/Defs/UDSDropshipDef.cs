@@ -12,7 +12,7 @@ using UsedDropshipSalesman.Helper;
 namespace UsedDropshipSalesman.Defs
 {
     [JsonObject]
-    public class CustomDropshipDef
+    public class UDSDropshipDef
     {
         [JsonRequired]
         public DropshipDescription Description { get; set; }
