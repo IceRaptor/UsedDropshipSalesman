@@ -21,14 +21,13 @@ namespace UsedDropshipSalesman
 
     public static class Mod
     {
-
         public const string HarmonyPackage = "us.frostraptor.UsedDropshipSalesman";
-        public const string ModLabel = "USEDDROPSHIP";
+        public static UDSSaveData ModSaveData = new();
+
 
         internal static NullableLogger Log = NullableLogger.GetLogger("UsedDropshipSalesman", NullableLogger.TraceLogLevel);
         internal static ModConfig Config;
         internal static ModText LocalizedText;
-        public static UDSSaveData ModSaveData = new();
 
         //public static readonly Random Random = new Random();
 
@@ -95,7 +94,7 @@ namespace UsedDropshipSalesman
             constraints["vehicle_bays"] = new CustomHangarConstraint() { MaxAvailableUnits = 3 };
             constraints["battle_armor_bays"] = new CustomHangarConstraint() { MaxAvailableUnits = 14 };
 
-            CustomHangarHelper.SetConstraints(constraints, Mod.ModLabel);
+            //CustomHangarHelper.SetConstraints(constraints, Mod.ModLabel);
 
             // Load the dropship and action configs
             if (customResources != null && customResources.Count > 0)

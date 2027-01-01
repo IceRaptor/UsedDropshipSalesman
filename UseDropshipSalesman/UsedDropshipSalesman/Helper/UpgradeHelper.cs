@@ -64,7 +64,7 @@ namespace UsedDropshipSalesman.Helper
                 constraints.Add(bay.bayId, new CustomHangarConstraint() { MaxAvailableUnits = currentMax });
             }
 
-            CustomHangarHelper.SetConstraints(constraints, Mod.ModLabel);
+            //CustomHangarHelper.SetConstraints(constraints, Mod.ModLabel);
         }
 
         private static void DeDupeSGSShipUpgrades(SimGameState sgs)

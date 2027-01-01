@@ -1,4 +1,5 @@
 ﻿using BattleTech.Data;
+using BattleTech.UI;
 using System.Collections.Generic;
 using UnityEngine;
 using UsedDropshipSalesman.Helper;
@@ -24,6 +25,9 @@ namespace UsedDropshipSalesman
 
         // Upgrades state
         internal static bool HasCustomUpgradeScreen = false;
+
+        // UI Stage
+        internal static MechBayRowGroupWidget UDSMechBay_BayGroupWidget = null;
 
         // Combat state
         internal static Lance SeqSupportLance = null;
@@ -54,7 +58,6 @@ namespace UsedDropshipSalesman
             {
                 // Reinitialize state
                 CurrentTravelStatus = SimGameTravelStatus.IN_SYSTEM;
-
             }
         }
 
