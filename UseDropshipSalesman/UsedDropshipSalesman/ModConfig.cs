@@ -14,6 +14,7 @@ namespace UsedDropshipSalesman
     public record DropshipConfig
     {
         UDSDropshipDef _customDropshipDef;
+
         public UDSDropshipDef CustomDropship { 
             get => _customDropshipDef;
             set {
@@ -25,6 +26,7 @@ namespace UsedDropshipSalesman
         // Initialized during config
         public List<String> AllUpgradeIds;
         public List<String> InnateUpgradeIds;
+        public List<String> AllHangarCapacityStats;
 
         private void PopulateUpgrades(UDSDropshipDef customDropshipDef)
         {
@@ -43,6 +45,12 @@ namespace UsedDropshipSalesman
                 .Distinct()
                 .ToList();
             Mod.Log.Debug?.Log($" Innate upgrades for dropship are: {String.Join(",", this.InnateUpgradeIds)}");
+
+            this.AllHangarCapacityStats = customDropshipDef.HangarBays
+                .Select(dhr => dhr.capacityStat)
+                .Distinct()
+                .ToList();
+            Mod.Log.Debug?.Log($" All capacity stats for dropship are: {String.Join(",", this.AllHangarCapacityStats)}");
         }
     }
 
@@ -78,10 +86,12 @@ namespace UsedDropshipSalesman
         public List<String> PersistentUpgrades;
         public ColorConfig Colors;
         public List<int> StrafeAllowedWeaponCategoryIDs;
+
 #pragma warning restore 0649
         public Dictionary<String, DropshipConfig> Dropships = [];
         public Dictionary<String, UDSCommandActionEffectsDef> CommandActionEffects = [];
-        public Dictionary<string, UDSHangarDef> Hangars = [];
+        public Dictionary<String, UDSHangarRowDef> Hangars = [];
+        public List<String> AllHangarCapacityStats = [];
 
         internal void LogConfig()
         {
@@ -136,10 +146,12 @@ namespace UsedDropshipSalesman
                 Mod.Log.Info?.Log($" basePilots: {customDropship.Berths.BasePilots}  maxPilots: {customDropship.Berths.MaxPilots}");
 
                 Mod.Log.Info?.Log("  ---- HANGAR BAYS");
-                foreach (DropshipHangarBay dropshipHangarBay in customDropship?.HangarBays)
-                {
-                    Mod.Log.Info?.Log($"   hangarBay => bayId: {dropshipHangarBay.bayId}  base: {dropshipHangarBay.baseBays}  max: {dropshipHangarBay.maxBays}");
-                }
+                // TODO: IMPLEMENT ME
+                //foreach (DropshipHangarBay dropshipHangarBay in customDropship?.HangarBays)
+                //{
+                //    Mod.Log.Info?.Log($"   hangarBay => bayId: {dropshipHangarBay.bayId}  base: {dropshipHangarBay.baseBays}  max: {dropshipHangarBay.maxBays}");
+                //}
+
                 Mod.Log.Info?.Log("  ---- DROP BAYS");
                 Mod.Log.Info?.Log($" baseTonnage: {customDropship?.DropBays?.BaseTonnage}  maxTonnage: {customDropship?.DropBays?.MaxTonnage}");
                 for (int i = 0; i < customDropship?.DropBays?.Labels?.Length; i++)

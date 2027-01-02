@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
+using UsedDropshipSalesman.Defs;
 using UsedDropshipSalesman.Helper;
 
 namespace UsedDropshipSalesman.Patches.UI
@@ -27,32 +28,62 @@ namespace UsedDropshipSalesman.Patches.UI
             if (ModState.UDSMechBay_BayGroupWidget != null && __instance != ModState.UDSMechBay_BayGroupWidget) return; // Nothing to do
 
             Mod.Log.Trace?.Log($"MBRGW bays count: {__instance.bays.Count()}");
-            
-            int bayPodIdx = 0;
-            MechBayRowWidget bay0_MBRW = __instance.bays[0];
-            bay0_MBRW.SetData(dropParent, sim, "Bay Alpha", isUnlocked: true, 0, 6);
-            for (int i = 0; i < 6; i++)
+
+            var currentDropshipId = Mod.ModSaveData.CurrentDropshipId;
+            Mod.Log.Info?.Log($"Current dropship is: '{currentDropshipId}' when setting hangarRow data");
+            Mod.Config.Dropships.TryGetValue(currentDropshipId, out DropshipConfig config);
+            if (config == null)
             {
-                if (!sim.ActiveMechs.TryGetValue(i, out MechDef value))
-                {
-                    sim.ReadyingMechs.TryGetValue(i, out value);
-                }
-                bool inMaintenance = sim.GetWorkOrderEntryForMech(value) != null;
-                bool isFieldable = MechValidationRules.ValidateMechCanBeFielded(sim, value);
-                bool hasFieldableWarnings = MechValidationRules.GetMechFieldableWarnings(sim.DataManager, value).Count > 0;
-                bay0_MBRW.SetMech(bayPodIdx, value, inMaintenance, isFieldable, hasFieldableWarnings);
-                bay0_MBRW.mechDropSlots[bayPodIdx].gameObject.SetActive(true);
-                Mod.Log.Trace?.Log($"MBRGW setting podIndex: {bayPodIdx} active");
-                Mod.Log.Trace?.Log($"MBRGW {bayPodIdx} isActive: {bay0_MBRW.mechDropSlots[bayPodIdx].gameObject.activeInHierarchy}");
-                bayPodIdx++;
+                Mod.Log.Error?.Log($"Cannot find dropship with id: {currentDropshipId} - this should not happen!");
+                return;
             }
 
-            __instance.bays[1].SetData(dropParent, sim, "Bay Beta", isUnlocked: true, 0, 5);
-            __instance.bays[2].SetData(dropParent, sim, "Bay Gamma", isUnlocked: true, 0, 4);
-            __instance.bays[3].SetData(dropParent, sim, "Bay Delta", isUnlocked: true, 0, 3);
-            __instance.bays[4].SetData(dropParent, sim, "Bay Echo", isUnlocked: true, 0, 2);
-            __instance.bays[5].SetData(dropParent, sim, "Bay Gamma", isUnlocked: false, 0, 1);
+            Mod.Log.Trace?.Log("Invoking setData for each hangarRows");
+            for (int bayIdx = 0; bayIdx < config.CustomDropship.HangarBays.Count; bayIdx++)
+            {
+                DropshipHangarRow hangarRow = config.CustomDropship.HangarBays[bayIdx];
+                Mod.Log.Debug?.Log($" -- hangarRow: {hangarRow.rowId}  label: '{hangarRow.rowLabel}'  hangarDef: '{hangarRow.hangarRowDef}'  " +
+                    $"capacityStat: '{hangarRow.capacityStat}'");
+                Mod.Config.Hangars.TryGetValue(hangarRow.hangarRowDef, out UDSHangarRowDef hangarDef);
+                Mod.Log.Trace?.Log($" -- hangarDef: {hangarDef?.Description?.Id}  "); // TODO: Log constraints
+                MechBayRowWidget mbrw = __instance.bays[bayIdx];
 
+                int currentCapacity = sim.CompanyStats.GetValue<int>(hangarRow.capacityStat);
+                Mod.Log.Debug?.Log($" -- currentCapacity: {currentCapacity}");
+                mbrw.SetData(dropParent, sim, hangarRow.rowLabel, isUnlocked: currentCapacity > 0, 0, currentCapacity);
+
+                // Disable/remove pods that should not exist
+                for (int i = 0; i < mbrw.mechDropSlots.Count(); i++)
+                {
+                    if (i >= currentCapacity)
+                    {
+                        mbrw.MechDropSlots[i].gameObject.SetActive(false);
+                        mbrw.MechList[i].gameObject.SetActive(false);
+                    }
+                }
+
+            }
+
+            // Walk active mechs, 
+
+            //            int bayPodIdx = 0;
+            //MechBayRowWidget bay0_MBRW = __instance.bays[0];
+            //bay0_MBRW.SetData(dropParent, sim, "Bay Alpha", isUnlocked: true, 0, 6);
+            //for (int i = 0; i < 6; i++)
+            //{
+            //    if (!sim.ActiveMechs.TryGetValue(i, out MechDef value))
+            //    {
+            //        sim.ReadyingMechs.TryGetValue(i, out value);
+            //    }
+            //    bool inMaintenance = sim.GetWorkOrderEntryForMech(value) != null;
+            //    bool isFieldable = MechValidationRules.ValidateMechCanBeFielded(sim, value);
+            //    bool hasFieldableWarnings = MechValidationRules.GetMechFieldableWarnings(sim.DataManager, value).Count > 0;
+            //    bay0_MBRW.SetMech(bayPodIdx, value, inMaintenance, isFieldable, hasFieldableWarnings);
+            //    bay0_MBRW.mechDropSlots[bayPodIdx].gameObject.SetActive(true);
+            //    Mod.Log.Trace?.Log($"MBRGW setting podIndex: {bayPodIdx} active");
+            //    Mod.Log.Trace?.Log($"MBRGW {bayPodIdx} isActive: {bay0_MBRW.mechDropSlots[bayPodIdx].gameObject.activeInHierarchy}");
+            //    bayPodIdx++;
+            //}
         }
     }
 

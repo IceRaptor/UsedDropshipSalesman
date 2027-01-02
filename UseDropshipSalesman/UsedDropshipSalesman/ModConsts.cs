@@ -8,7 +8,7 @@ namespace UsedDropshipSalesman
     {
         public const string CUSTOM_RESOURCE_DROPSHIP_CONFIG = "UDSDropshipDef";
         public const string CUSTOM_RESOURCE_COMMAND_ACTION_EFFECTS = "UDSCommandActionEffectsDef";
-        public const string CUSTOM_RESOURCE_HANGAR = "UDSHangarDef";
+        public const string CUSTOM_RESOURCE_HANGAR_ROW = "UDSHangarRowDef";
 
         public const string STAT_CURRENT_DROPSHIP = "UDS_CURRENT_DROPSHIP";
         public const string STAT_ADDITIONAL_DROP_TONNAGE = "UDS_ADDTIONAL_DROP_TONNAGE";
@@ -34,26 +34,32 @@ namespace UsedDropshipSalesman
         public const string UPGRADE_PANEL_SYSTEM_PREFIX = "UDS_UPGRADE_PANEL_SYSTEM_";
         public const string UPGRADE_PANEL_ITEM_PREFIX = "UDS_UPGRADE_PANEL_ITEM_";
 
+        public const string UI_MECHBAY_PANEL_GO_NAME = "UDS-MECHBAY-PANEL";
+        public const string UI_MECHBAY_SCROLLBAR_PANEL_GO_NAME = "UDS-MECHBAY-HANGAR-SCROLL-PANEL";
+        public const string UI_MECHBAY_SCROLLBAR_VIEWPORT_GO_NAME = "UDS-MECHBAY-HANGAR-SCROLL-VIEWPORT";
+        public const string UI_MECHBAY_SCROLLBAR_CONTENT_GO_NAME = "UDS-MECHBAY-HANGAR-SCROLL-CONTENT";
+        public const string UI_MECHBAY_ROW_GROUP_WIDGET_GO_NAME_PREFIX = "UDS-MECHBAY-RGW-";
+
         // These are set by the base game
-        public static List<string> BASEGAME_DEFAULT_ARGO_UPGRADES = new() 
-        {
+        public static List<string> BASEGAME_DEFAULT_ARGO_UPGRADES =
+        [
             "argoUpgrade_drive0", "argoUpgrade_mechBay1", "argoUpgrade_medBay1", "argoUpgrade_pod1", "argoUpgrade_structure0"
-        };
+        ];
 
         public const int HBS_LEOPARD_PREFAB_LAYER_SIMGAME = 20;
         public const int HBS_LEOPARD_PREFAB_LAYER_COMBAT = 12;
 
-        public static Color UPGRADE_COLOR_DEFAULT_PURCHASED = new Color(0.253f, 1.0f, 0.0f, 0.5f);
-        public static Color UPGRADE_COLOR_DEFAULT_PURCHASED_HOVER = new Color(0.253f, 1.0f, 0.0f, 1.0f);
+        public static Color UPGRADE_COLOR_DEFAULT_PURCHASED = new(0.253f, 1.0f, 0.0f, 0.5f);
+        public static Color UPGRADE_COLOR_DEFAULT_PURCHASED_HOVER = new(0.253f, 1.0f, 0.0f, 1.0f);
 
-        public static Color UPGRADE_COLOR_DEFAULT_AVAILABLE = new Color(1.0f, 1.0f, 1.0f, 0.5f);
-        public static Color UPGRADE_COLOR_DEFAULT_AVAILABLE_HOVER = new Color(1.0f, 1.0f, 1.0f, 1.0f);
+        public static Color UPGRADE_COLOR_DEFAULT_AVAILABLE = new (1.0f, 1.0f, 1.0f, 0.5f);
+        public static Color UPGRADE_COLOR_DEFAULT_AVAILABLE_HOVER = new (1.0f, 1.0f, 1.0f, 1.0f);
 
-        public static Color UPGRADE_COLOR_DEFAULT_UNAVAILABLE = new Color(1.0f, 0.235f, 0.0f, 0.196f);
-        public static Color UPGRADE_COLOR_DEFAULT_UNAVAILABLE_HOVER = new Color(1.0f, 0.235f, 0.0f, 0.5f);
+        public static Color UPGRADE_COLOR_DEFAULT_UNAVAILABLE = new (1.0f, 0.235f, 0.0f, 0.196f);
+        public static Color UPGRADE_COLOR_DEFAULT_UNAVAILABLE_HOVER = new (1.0f, 0.235f, 0.0f, 0.5f);
 
-        public static Color UPGRADE_COLOR_DEFAULT_INNATE = new Color(0.0f, 0.65f, 1.0f, 0.5f);
-        public static Color UPGRADE_COLOR_DEFAULT_INNATE_HOVER = new Color(0.0f, 0.65f, 1.0f, 1.0f);
+        public static Color UPGRADE_COLOR_DEFAULT_INNATE = new (0.0f, 0.65f, 1.0f, 0.5f);
+        public static Color UPGRADE_COLOR_DEFAULT_INNATE_HOVER = new (0.0f, 0.65f, 1.0f, 1.0f);
 
     }
 }

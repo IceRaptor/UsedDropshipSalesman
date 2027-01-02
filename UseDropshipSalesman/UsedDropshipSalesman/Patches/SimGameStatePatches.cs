@@ -37,14 +37,21 @@ namespace UsedDropshipSalesman.Patches
             Mod.Log.Debug?.Log($"Adding additional stats");
             __instance.companyStats.AddStatistic<int>(ModConsts.STAT_ADDITIONAL_DROP_TONNAGE, 0);
             __instance.companyStats.AddStatistic<int>(ModConsts.STAT_ADDITIONAL_BERTHS, 0);
-            
-            Mod.Log.Debug?.Log($"Iterating customHangers");
-            foreach (string hangarId in UpgradeHelper.AllCustomHangarIds())
+
+            //Mod.Log.Debug?.Log($"Iterating customHangers");
+            //foreach (string hangarId in UpgradeHelper.AllCustomHangarIds())
+            //{
+            //    String hangarLabel = CustomHangarHelper.GetHangarLabel(hangarId);
+            //    String customStat = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarLabel}";
+            //    Mod.Log.Debug?.Log($"Adding statistic for customHangar: {hangarLabel} as: {customStat}");
+            //    __instance.companyStats.AddStatistic<int>(customStat, 0);
+            //}
+
+            Mod.Log.Debug?.Log("Iterating hangarRow.capacity stats");
+            foreach (String statName in Mod.Config.AllHangarCapacityStats)
             {
-                String hangarLabel = CustomHangarHelper.GetHangarLabel(hangarId);
-                String customStat = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarLabel}";
-                Mod.Log.Debug?.Log($"Adding statistic for customHangar: {hangarLabel} as: {customStat}");
-                __instance.companyStats.AddStatistic<int>(customStat, 0);
+                Mod.Log.Debug?.Log($"  -- added: {statName}");
+                __instance.companyStats.AddStatistic<int>(statName, 0);
             }
 
             // Force there to be 3 full mechbays for all ships, and let CU constraints handle the rest
@@ -81,13 +88,23 @@ namespace UsedDropshipSalesman.Patches
                 __instance.companyStats.AddStatistic<int>(ModConsts.STAT_ADDITIONAL_DROP_TONNAGE, 0);
                 __instance.companyStats.AddStatistic<int>(ModConsts.STAT_ADDITIONAL_BERTHS, 0);
 
-                Mod.Log.Debug?.Log($"Iterating customHangers");
-                foreach (string hangarId in UpgradeHelper.AllCustomHangarIds())
+                //Mod.Log.Debug?.Log($"Iterating customHangers");
+                //foreach (string hangarId in UpgradeHelper.AllCustomHangarIds())
+                //{
+                //    String hangarLabel = CustomHangarHelper.GetHangarLabel(hangarId);
+                //    String customStat = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarLabel}";
+                //    Mod.Log.Debug?.Log($"Adding statistic for customHangar: {hangarLabel} as: {customStat}");
+                //    __instance.companyStats.AddStatistic<int>(customStat, 0);
+                //}
+
+                Mod.Log.Debug?.Log("Iterating hangarRow.capacity stats");
+                foreach (String statName in Mod.Config.AllHangarCapacityStats)
                 {
-                    String hangarLabel = CustomHangarHelper.GetHangarLabel(hangarId);
-                    String customStat = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarLabel}";
-                    Mod.Log.Debug?.Log($"Adding statistic for customHangar: {hangarLabel} as: {customStat}");
-                    __instance.companyStats.AddStatistic<int>(customStat, 0);
+                    if (!__instance.CompanyStats.ContainsStatistic(statName))
+                    {
+                        Mod.Log.Debug?.Log($"  -- added: {statName}");
+                        __instance.companyStats.AddStatistic<int>(statName, 0);
+                    }
                 }
 
                 // Save the dropship state

@@ -21,7 +21,7 @@ namespace UsedDropshipSalesman.Defs
         public DropshipCosts Costs { get; set; }
         public DropshipBerths Berths { get; set;  }
         public DropshipRequirements Requirements { get; set; }
-        public List<DropshipHangarBay> HangarBays { get; set; }
+        public List<DropshipHangarRow> HangarBays { get; set; }
         public DropshipDropBays DropBays { get; set; }
         [JsonRequired]
         public List<DropshipUpgradeCategory> Upgrades { get; set; }
@@ -151,14 +151,15 @@ namespace UsedDropshipSalesman.Defs
         public String eventTag;
         public int FactionReputation;
         public bool MustBeAllied = false;
-        public String[] PlanetTags = Array.Empty<String>();
+        public String[] PlanetTags = [];
     }
 
-    public record DropshipHangarBay
+    public record DropshipHangarRow
     {
-        public String bayId;
-        public int baseBays;
-        public int maxBays;
+        public String rowId;
+        public String rowLabel;
+        public String hangarRowDef;
+        public String capacityStat;
     }
 
     public record DropshipCosts

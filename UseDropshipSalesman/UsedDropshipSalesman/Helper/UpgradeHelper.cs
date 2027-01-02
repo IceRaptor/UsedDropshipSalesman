@@ -50,19 +50,22 @@ namespace UsedDropshipSalesman.Helper
         public static void UpdateHangarConfig(DropshipConfig config, SimGameState sgs)
         {
             Mod.Log.Info?.Log($"Updating CU hangarConfig to support hangars: ");
-            Dictionary<string, CustomHangarConstraint> constraints = [];
-            foreach (DropshipHangarBay bay in config.CustomDropship.HangarBays)
-            {
-                Mod.Log.Info?.Log($" -- bay: {bay.bayId}  base: {bay.baseBays}  max: {bay.maxBays}");
 
-                string statName = ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX + bay.bayId;
-                int additionalBays = sgs.companyStats.GetValue<int>(statName);
-                int currentMax = bay.baseBays + additionalBays;
-                if (currentMax > bay.maxBays) { currentMax = bay.maxBays; }
-                Mod.Log.Debug?.Log($"CurrentMax for Hangars: {currentMax} => base: {bay.baseBays} + additional: {additionalBays}");
+            // TODO: IMPLEMENT ME
 
-                constraints.Add(bay.bayId, new CustomHangarConstraint() { MaxAvailableUnits = currentMax });
-            }
+            //Dictionary<string, CustomHangarConstraint> constraints = [];
+            //foreach (DropshipHangarBay bay in config.CustomDropship.HangarBays)
+            //{
+            //    Mod.Log.Info?.Log($" -- bay: {bay.bayId}  base: {bay.baseBays}  max: {bay.maxBays}");
+
+            //    string statName = ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX + bay.bayId;
+            //    int additionalBays = sgs.companyStats.GetValue<int>(statName);
+            //    int currentMax = bay.baseBays + additionalBays;
+            //    if (currentMax > bay.maxBays) { currentMax = bay.maxBays; }
+            //    Mod.Log.Debug?.Log($"CurrentMax for Hangars: {currentMax} => base: {bay.baseBays} + additional: {additionalBays}");
+
+            //    constraints.Add(bay.bayId, new CustomHangarConstraint() { MaxAvailableUnits = currentMax });
+            //}
 
             //CustomHangarHelper.SetConstraints(constraints, Mod.ModLabel);
         }
@@ -252,36 +255,38 @@ namespace UsedDropshipSalesman.Helper
                 else { currentUnitCountPerHangar.Add(hangarId, 1); }
             }
 
-            List<string> allHangars = UpgradeHelper.AllCustomHangarIds();
-            Dictionary<string, DropshipHangarBay> newHangarConfigs = 
-                newConfig.CustomDropship.HangarBays.ToList()
-                .Distinct().ToDictionary(bayCfg => bayCfg.bayId);
-            foreach (string hangarId in allHangars)
-            {
-                Mod.Log.Debug?.Log($"Evaluating count on hangarDef: {hangarId}");
-                if (currentUnitCountPerHangar.ContainsKey(hangarId) && newHangarConfigs.ContainsKey(hangarId))
-                {
-                    DropshipHangarBay dropshipHangarBay = newHangarConfigs[hangarId];
-                    string additionalHangarsStatName = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarId}";
-                    // TODO: UGH, ADDITIONAL HANGERS CAN CARRY OVER OR NOT. UGH
-                    int additionalHangars = sgs.companyStats.GetValue<int>(additionalHangarsStatName);
-                    int newConstraintSize = dropshipHangarBay.baseBays + additionalHangars;
-                    if (newConstraintSize > dropshipHangarBay.maxBays) { newConstraintSize = dropshipHangarBay.maxBays; }
-                    Mod.Log.Debug?.Log($"New constraint size for hangar: {hangarId} is {newConstraintSize} => " +
-                        $"base: {newHangarConfigs[hangarId].baseBays} + additional: {additionalHangars}");
+            // TODO: IMPLEMENT ME
 
-                    if (currentUnitCountPerHangar[hangarId] > newConstraintSize) 
-                    {
-                        Mod.Log.Info?.Log($"New dropship hangar {CustomHangarHelper.GetHangarLabel(hangarId)} limit is {newConstraintSize}, there are {currentUnitCountPerHangar[hangarId]} units active or readying.");
-                        string hangarLimitWarning = new Text(
-                            Mod.LocalizedText.UI_Elements[ModText.LT_UI_UDS_UPGRADE_BLOCKED_REASON_HANGAR_LIMIT],
-                            [CustomHangarHelper.GetHangarLabel(hangarId), newConstraintSize, currentUnitCountPerHangar[hangarId]]
-                        ).ToString();
-                        blockedReasons.Add(hangarLimitWarning);
-                        hasBlockingIssues = true;
-                    }
-                }
-            }
+            //List<string> allHangars = UpgradeHelper.AllCustomHangarIds();
+            //Dictionary<string, DropshipHangarBay> newHangarConfigs = 
+            //    newConfig.CustomDropship.HangarBays.ToList()
+            //    .Distinct().ToDictionary(bayCfg => bayCfg.bayId);
+            //foreach (string hangarId in allHangars)
+            //{
+            //    Mod.Log.Debug?.Log($"Evaluating count on hangarDef: {hangarId}");
+            //    if (currentUnitCountPerHangar.ContainsKey(hangarId) && newHangarConfigs.ContainsKey(hangarId))
+            //    {
+            //        DropshipHangarBay dropshipHangarBay = newHangarConfigs[hangarId];
+            //        string additionalHangarsStatName = $"{ModConsts.STAT_ADDITIONAL_HANGARS_PREFIX}{hangarId}";
+            //        // TODO: UGH, ADDITIONAL HANGERS CAN CARRY OVER OR NOT. UGH
+            //        int additionalHangars = sgs.companyStats.GetValue<int>(additionalHangarsStatName);
+            //        int newConstraintSize = dropshipHangarBay.baseBays + additionalHangars;
+            //        if (newConstraintSize > dropshipHangarBay.maxBays) { newConstraintSize = dropshipHangarBay.maxBays; }
+            //        Mod.Log.Debug?.Log($"New constraint size for hangar: {hangarId} is {newConstraintSize} => " +
+            //            $"base: {newHangarConfigs[hangarId].baseBays} + additional: {additionalHangars}");
+
+            //        if (currentUnitCountPerHangar[hangarId] > newConstraintSize) 
+            //        {
+            //            Mod.Log.Info?.Log($"New dropship hangar {CustomHangarHelper.GetHangarLabel(hangarId)} limit is {newConstraintSize}, there are {currentUnitCountPerHangar[hangarId]} units active or readying.");
+            //            string hangarLimitWarning = new Text(
+            //                Mod.LocalizedText.UI_Elements[ModText.LT_UI_UDS_UPGRADE_BLOCKED_REASON_HANGAR_LIMIT],
+            //                [CustomHangarHelper.GetHangarLabel(hangarId), newConstraintSize, currentUnitCountPerHangar[hangarId]]
+            //            ).ToString();
+            //            blockedReasons.Add(hangarLimitWarning);
+            //            hasBlockingIssues = true;
+            //        }
+            //    }
+            //}
 
             // Check for mechbay changes
             //if (sgs.MechLabQueue.Count > 0)

@@ -8,17 +8,12 @@ using System.Threading.Tasks;
 namespace UsedDropshipSalesman.Defs
 {
     [JsonObject]
-    public class UDSHangarDef
+    public class UDSHangarRowDef
     {
         [JsonRequired]
         public HangarDescription Description { get; set; }
 
-        public int DisplayIndex { get; set; }
-
         public HangarConstraints Constraints { get; set; }
-
-        public HangarCapacity Capacity { get; set; }
-
 
         public record HangarConstraints
         {
@@ -27,16 +22,6 @@ namespace UsedDropshipSalesman.Defs
             public bool IsCUTrooper;
             public bool IsCUNaval;
             public List<string> HasTag = [];
-        }
-
-        public record HangarCapacity
-        {
-            public int PodCountBase;
-            public int PodCountMax;
-            public string ExtraPodsStatName; // TODO: Don't like this, fix
-
-            public int TonnageLimitHangar;
-            public int TonnageLimitPod;
         }
 
         public record HangarDescription
